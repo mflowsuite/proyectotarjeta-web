@@ -27,7 +27,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 header h1 { font-family: var(--mono); font-size: 1.6rem; font-weight: 600; margin: 0; text-wrap: balance; }
 header h1 span { color: var(--green); }
 header p { color: var(--muted); margin: 6px 0 0; max-width: 64ch; }
-.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; margin-top: 28px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; margin-top: 28px; align-items: start; }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
@@ -70,7 +70,10 @@ input[type=range] { width: 100%; accent-color: var(--green); cursor: pointer; }
 .year { color: var(--muted); font-size: .85rem; }
 .year b { color: var(--text); font-family: var(--mono); font-weight: 500; }
 table { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
-th, td { padding: 7px 0; text-align: right; font-size: .82rem; border-bottom: 1px solid var(--line); }
+th, td { padding: 8px 0 8px 14px; text-align: right; font-size: .84rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { padding-left: 0; white-space: normal; }
+.unid { font-size: .7rem; color: var(--dim); margin-top: 16px; text-align: right; }
+.unid + table { margin-top: 2px; }
 th { color: var(--dim); font-weight: 600; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
 th:first-child, td:first-child { text-align: left; }
 td { font-family: var(--mono); }
@@ -81,7 +84,7 @@ tr.gan td { color: var(--muted); border-bottom: 0; padding-top: 0; }
 td.pct { color: var(--dim); }
 .cliente { margin-top: 16px; background: var(--green-bg); border: 1px solid var(--green-line); border-radius: 10px; padding: 14px; }
 .cliente h3 { margin: 0 0 10px; font: 600 .72rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--green); }
-.cliente .adj { margin-top: 0; }
+.cliente .adj { margin-top: 0; align-items: end; }
 .cliente .res { margin-top: 10px; display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 .cliente .res div { display: flex; justify-content: space-between; gap: 12px; }
 .cliente .res b { color: var(--text); font-family: var(--mono); font-weight: 600; white-space: nowrap; }
@@ -107,6 +110,17 @@ td.pct { color: var(--dim); }
 #hl-pw-logo.pw-glow { filter: drop-shadow(0 0 6px rgba(59,130,246,.9)); }
 .hl-pw-wrap { text-align: center; padding: 12px 0 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Ayuda (?): la explicación aparece al pasar el mouse o al tocarla. Oculta con display:none para no agrandar la página. */
+.help { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line2); color: var(--dim);
+  font: 700 10px/1 var(--sans); cursor: help; position: relative; margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; flex: none; }
+.help:hover, .help:focus { border-color: var(--green); color: var(--green); outline: none; }
+.help::after { content: attr(data-tip); display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(250px, 70vw); background: var(--text); color: var(--card); font: 400 12px/1.45 var(--sans);
+  padding: 8px 10px; border-radius: 8px; z-index: 30; white-space: normal; text-align: left; box-shadow: 0 10px 15px rgba(15,23,42,.15); }
+.help:hover::after, .help:focus::after { display: block; }
+.help.r::after { left: auto; right: -6px; transform: none; }
+.help.l::after { left: -6px; transform: none; }
+.lblrow { display: flex; align-items: center; min-height: 18px; }
 
 /* Escenarios */
 .esc { margin-top: 24px; }
@@ -171,7 +185,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
 
       <section class="card" aria-labelledby="h-host">
         <div class="card-head">
-          <div><h2 id="h-host">Servidor en Hostinger</h2><div class="sub">VPS propio del cliente</div></div>
+          <div><h2 id="h-host" class="lblrow">Servidor en Hostinger<span class="help l" tabindex="0" role="img" aria-label="La computadora en internet donde funciona Respondelo para este cliente. Una por cliente." data-tip="La computadora en internet donde funciona Respondelo para este cliente. Una por cliente.">?</span></h2><div class="sub">VPS propio del cliente</div></div>
           <div class="line-total" id="t-host">–</div>
         </div>
         <div class="fields">
@@ -184,7 +198,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
 
       <section class="card" aria-labelledby="h-yc">
         <div class="card-head">
-          <div><h2 id="h-yc">Conexión coexistencia WhatsApp</h2><div class="sub">El plan gratis ya trae API, webhook y coexistencia</div></div>
+          <div><h2 id="h-yc" class="lblrow">Conexión coexistencia WhatsApp<span class="help l" tabindex="0" role="img" aria-label="Conecta el número de WhatsApp con Respondelo y deja seguir usando la app del celular. Hoy lo hace YCloud; el plan gratis alcanza." data-tip="Conecta el número de WhatsApp con Respondelo y deja seguir usando la app del celular. Hoy lo hace YCloud; el plan gratis alcanza.">?</span></h2><div class="sub">El plan gratis ya trae API, webhook y coexistencia</div></div>
           <div class="line-total" id="t-yc">–</div>
         </div>
         <div class="fields">
@@ -196,7 +210,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
 
       <section class="card" aria-labelledby="h-meta">
         <div class="card-head">
-          <div><h2 id="h-meta">Meta (avisos de saldo)</h2><div class="sub">Tarifa Argentina, vigente desde oct-2026</div></div>
+          <div><h2 id="h-meta" class="lblrow">Meta (avisos de saldo)<span class="help l" tabindex="0" role="img" aria-label="Lo que cobra WhatsApp por cada aviso que mandamos nosotros. Las respuestas del bot son gratis hasta 1.000 por mes." data-tip="Lo que cobra WhatsApp por cada aviso que mandamos nosotros. Las respuestas del bot son gratis hasta 1.000 por mes.">?</span></h2><div class="sub">Tarifa Argentina, vigente desde oct-2026</div></div>
           <div class="line-total" id="t-meta">–</div>
         </div>
         <div class="fields">
@@ -212,7 +226,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
 
       <section class="card" aria-labelledby="h-ai">
         <div class="card-head">
-          <div><h2 id="h-ai">OpenAI</h2><div class="sub">Lo que gasta el bot al contestar</div></div>
+          <div><h2 id="h-ai" class="lblrow">OpenAI<span class="help l" tabindex="0" role="img" aria-label="La inteligencia artificial que piensa las respuestas. Se paga por uso: unos 2 centavos de dólar por charla." data-tip="La inteligencia artificial que piensa las respuestas. Se paga por uso: unos 2 centavos de dólar por charla.">?</span></h2><div class="sub">Lo que gasta el bot al contestar</div></div>
           <div class="line-total" id="t-ai">–</div>
         </div>
         <div class="fields">
@@ -229,28 +243,29 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
     </div>
 
     <aside class="card sum" aria-labelledby="h-sum">
-      <div class="eyebrow" id="h-sum">Tu costo por mes, final</div>
+      <div class="eyebrow lblrow" id="h-sum">Tu costo por mes, final<span class="help l" tabindex="0" role="img" aria-label="Lo que te cuesta a vos mantener al cliente cada mes, con IVA y un colchón para no quedarte corto." data-tip="Lo que te cuesta a vos mantener al cliente cada mes, con IVA y un colchón para no quedarte corto.">?</span></div>
       <div class="big" id="big">–</div>
       <div class="year">Por año: <b id="year">–</b></div>
 
       <div class="cliente">
-        <h3>Precio al cliente</h3>
+        <h3 class="lblrow">Precio al cliente<span class="help l" tabindex="0" role="img" aria-label="Lo que le cobrás por mes. Podés escribir el precio o el % de ganancia: el otro se calcula solo." data-tip="Lo que le cobrás por mes. Podés escribir el precio o el % de ganancia: el otro se calcula solo.">?</span></h3>
         <div class="adj">
-          <div class="field"><label for="precio">Le cobro (US$/mes)</label><input type="number" id="precio" min="0" step="5"></div>
-          <div class="field"><label for="margen">Ganancia sobre costo %</label><input type="number" id="margen" step="5"></div>
+          <div class="field"><div class="lblrow"><label for="precio">Le cobro US$/mes</label></div><input type="number" id="precio" min="0" step="5"></div>
+          <div class="field"><div class="lblrow"><label for="margen">Ganancia %</label><span class="help r" tabindex="0" role="img" aria-label="Cuánto le sumás a tu costo. 50% = cobrás 1,5 veces lo que te cuesta." data-tip="Cuánto le sumás a tu costo. 50% = cobrás 1,5 veces lo que te cuesta.">?</span></div><input type="number" id="margen" step="5"></div>
         </div>
         <div class="res" id="res"></div>
       </div>
 
+      <div class="unid">Montos en US$ por mes · % sobre el precio al cliente</div>
       <table>
-        <thead><tr><th>Concepto</th><th>Base</th><th>Final</th><th>% precio</th></tr></thead>
+        <thead><tr><th>Concepto</th><th>Sin imp.</th><th><span class="lblrow" style="justify-content:flex-end">Final<span class="help r" tabindex="0" role="img" aria-label="Con IVA, percepción si la pusiste y el colchón." data-tip="Con IVA, percepción si la pusiste y el colchón.">?</span></span></th><th>%</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
 
       <div class="adj">
-        <div class="field"><label for="iva">IVA %</label><input type="number" id="iva" min="0" step="1"><span class="hint">Argentina, servicios digitales del exterior</span></div>
-        <div class="field"><label for="colchon">Colchón %</label><input type="number" id="colchon" min="0" step="1"></div>
-        <div class="field"><label for="perc">Percepción tarjeta %</label><input type="number" id="perc" min="0" step="1"><span class="hint">30 si pagás en pesos con tarjeta; 0 con dólares propios</span></div>
+        <div class="field"><div class="lblrow"><label for="iva">IVA %</label><span class="help l" tabindex="0" role="img" aria-label="21% de IVA de Argentina por pagar con tarjeta servicios digitales del exterior (Hostinger, Meta, OpenAI)." data-tip="21% de IVA de Argentina por pagar con tarjeta servicios digitales del exterior (Hostinger, Meta, OpenAI).">?</span></div><input type="number" id="iva" min="0" step="1"></div>
+        <div class="field"><div class="lblrow"><label for="colchon">Colchón %</label><span class="help r" tabindex="0" role="img" aria-label="Un extra por si suben los precios o el dólar. Mejor sobrar que faltar." data-tip="Un extra por si suben los precios o el dólar. Mejor sobrar que faltar.">?</span></div><input type="number" id="colchon" min="0" step="1"></div>
+        <div class="field"><div class="lblrow"><label for="perc">Percepción %</label><span class="help l" tabindex="0" role="img" aria-label="Si pagás en pesos con tarjeta, el banco cobra 30% a cuenta de Ganancias (se recupera después). Con dólares propios, 0." data-tip="Si pagás en pesos con tarjeta, el banco cobra 30% a cuenta de Ganancias (se recupera después). Con dólares propios, 0.">?</span></div><input type="number" id="perc" min="0" step="1"></div>
       </div>
       <div class="detail" style="margin-top:10px">
         <label class="check"><input type="checkbox" id="iv-host"> IVA servidor</label>
@@ -414,10 +429,12 @@ function render() {
 
   $('big').innerHTML = usd(c.totalR, 0) + ' <small>/ mes</small>';
   $('year').textContent = usd(c.totalR * 12, 0);
-  $('rows').innerHTML = Object.values(c.L).map(l => `<tr><td>${l.n}</td><td>${usd(l.base)}</td><td>${usd(l.fin)}</td><td class="pct">${pct(l.fin)}</td></tr>`).join('') +
-    `<tr class="tot"><td>Tu costo</td><td>${usd(Object.values(c.L).reduce((a, l) => a + l.base, 0))}</td><td>${usd(c.totalR, 0)}</td><td class="pct">${pct(c.totalR)}</td></tr>` +
-    `<tr class="cli"><td>Precio al cliente</td><td></td><td>${usd(c.precio, 0)}</td><td>100%</td></tr>` +
-    `<tr class="gan"><td>Tu ganancia</td><td></td><td>${usd(c.ganancia, 0)}</td><td>${pct(c.ganancia)}</td></tr>`;
+  const nn = (v, d = 2) => v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const corto = { host: 'Servidor', yc: 'WhatsApp', meta: 'Meta', ai: 'OpenAI' };
+  $('rows').innerHTML = Object.entries(c.L).map(([k, l]) => `<tr><td>${corto[k]}</td><td>${nn(l.base)}</td><td>${nn(l.fin)}</td><td class="pct">${pct(l.fin)}</td></tr>`).join('') +
+    `<tr class="tot"><td>Tu costo</td><td>${nn(Object.values(c.L).reduce((a, l) => a + l.base, 0))}</td><td>${nn(c.totalR, 0)}</td><td class="pct">${pct(c.totalR)}</td></tr>` +
+    `<tr class="cli"><td>Precio al cliente</td><td></td><td>${nn(c.precio, 0)}</td><td>100%</td></tr>` +
+    `<tr class="gan"><td>Tu ganancia</td><td></td><td>${nn(c.ganancia, 0)}</td><td>${pct(c.ganancia)}</td></tr>`;
 
   const metaFinal = c.L.meta.fin;
   $('pre').innerHTML = `<h3>Pagos por adelantado</h3>` +
