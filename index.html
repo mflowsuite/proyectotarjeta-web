@@ -106,6 +106,54 @@ td.pct { color: var(--dim); }
 #hl-pw-logo.pw-glow { filter: drop-shadow(0 0 6px rgba(59,130,246,.9)); }
 .hl-pw-wrap { text-align: center; padding: 12px 0 4px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Escenarios */
+.esc { margin-top: 24px; }
+.esc-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+input[type=text] { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line2); border-radius: 8px;
+  padding: 8px 12px; font: 500 .9rem var(--sans); transition: border-color 200ms ease; }
+input[type=text]:hover { border-color: var(--green-line); }
+input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-bg); outline: none; }
+.btn { background: var(--green); color: var(--on-green); border: 0; border-radius: 8px; padding: 9px 16px; font: 700 .85rem var(--sans);
+  cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
+.btn:hover { opacity: .88; transform: translateY(-1px); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line2); }
+.btn.ghost:hover { border-color: var(--green); color: var(--green); }
+.btn.small { padding: 5px 10px; font-size: .75rem; }
+.btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.esc-list { margin-top: 16px; overflow-x: auto; }
+.esc-list table { margin-top: 0; min-width: 640px; }
+.esc-list td:last-child { white-space: nowrap; display: flex; gap: 6px; justify-content: flex-end; }
+.esc-empty { color: var(--dim); font-size: .85rem; padding: 12px 0; }
+.esc-actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.esc-actions .hint { color: var(--dim); font-size: .75rem; }
+
+/* Lo que se imprime: nada de la calculadora, solo la propuesta armada. */
+.print-only { display: none; }
+@page { size: A4; margin: 14mm; }
+@media print {
+  body { background: #fff; }
+  .wrap { display: none; }
+  .print-only { display: block; color: #0F172A; font-family: var(--sans); }
+  .pr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #15803D; padding-bottom: 12px; }
+  .pr-head h1 { font-family: var(--mono); font-size: 20pt; margin: 0; }
+  .pr-head .meta { text-align: right; font-size: 9.5pt; color: #475569; }
+  .pr-brand { display: flex; align-items: center; gap: 8px; font-size: 9pt; color: #475569; margin-top: 4px; }
+  .pr-brand img { width: 22px; height: 22px; border-radius: 50%; }
+  .pr-intro { font-size: 10.5pt; color: #334155; margin: 14px 0 18px; max-width: 70ch; }
+  .pr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(48mm, 1fr)); gap: 10px; }
+  .pr-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 14px; break-inside: avoid; }
+  .pr-card h2 { font-family: var(--mono); font-size: 12pt; margin: 0 0 6px; }
+  .pr-price { font-family: var(--mono); font-size: 20pt; font-weight: 700; color: #15803D; }
+  .pr-price small { font-size: 9pt; color: #475569; font-weight: 500; }
+  .pr-card ul { margin: 10px 0 0; padding-left: 16px; font-size: 9.5pt; color: #334155; }
+  .pr-card li { margin: 3px 0; }
+  .pr-foot { margin-top: 18px; font-size: 8.5pt; color: #64748B; }
+  .pr-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-top: 10px; }
+  .pr-table th, .pr-table td { border-bottom: 1px solid #E2E8F0; padding: 5px 4px; text-align: right; }
+  .pr-table th:first-child, .pr-table td:first-child { text-align: left; }
+  .pr-table th { color: #475569; text-transform: uppercase; font-size: 7.5pt; letter-spacing: .04em; }
+}
 </style>
 
 </head>
@@ -216,6 +264,24 @@ td.pct { color: var(--dim); }
     </aside>
   </div>
 
+  <section class="card esc" aria-labelledby="h-esc">
+    <div class="card-head">
+      <div><h2 id="h-esc">Escenarios para la reunión</h2><div class="sub">Armá una combinación arriba, ponele nombre y guardala. Después exportá todos juntos.</div></div>
+    </div>
+    <div class="esc-form">
+      <div class="field"><label for="escNombre">Nombre del escenario</label><input type="text" id="escNombre" placeholder="Ej.: Básico, Recomendado, Con más volumen"></div>
+      <div><button class="btn" id="escGuardar" type="button">Guardar escenario actual</button></div>
+      <div class="field"><label for="cliente">Cliente (sale en el PDF)</label><input type="text" id="cliente" placeholder="Nombre del negocio"></div>
+    </div>
+    <div class="esc-list" id="escList"></div>
+    <div class="esc-actions">
+      <button class="btn" id="pdfCliente" type="button">PDF para el cliente</button>
+      <button class="btn ghost" id="pdfInterno" type="button">PDF interno (con costos)</button>
+      <span class="hint">En la ventana de imprimir, elegí «Guardar como PDF». Los escenarios quedan guardados en este navegador.</span>
+    </div>
+    <div class="toast" id="escToast" role="status"></div>
+  </section>
+
   <p class="note">Precios relevados el 29-nov-2026: Hostinger (API de Hostinger, en dólares), YCloud (ycloud.com/pricing, sin recargo sobre Meta), Meta (calculadora oficial de WhatsApp Business para Argentina). Las respuestas del bot por WhatsApp son gratis hasta 1.000 por número y por mes. Cada línea se calcula como base + IVA + colchón y el total se redondea hacia arriba al dólar.</p>
 
   <div class="hl-pw-wrap">
@@ -231,6 +297,8 @@ td.pct { color: var(--dim); }
     </a>
   </div>
 </div>
+
+<div class="print-only" id="print"></div>
 
 <script>
 // Precios en dólares. Hostinger: [primer período (promo), renovación] por período completo.
@@ -377,6 +445,75 @@ $('copy').addEventListener('click', () => {
 });
 
 render();
+
+// ---- Escenarios y PDF ----
+const ESC_KEY = 'escenarios-respondelo';
+let ESC = [];
+try { ESC = JSON.parse(localStorage.getItem(ESC_KEY) || '[]'); } catch (e) {}
+try { $('cliente').value = localStorage.getItem('cliente-respondelo') || ''; } catch (e) {}
+const saveEsc = () => { try { localStorage.setItem(ESC_KEY, JSON.stringify(ESC)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+// calc() lee el estado global: para un escenario guardado se lo presta un momento.
+function calcDe(st) { const antes = S; S = st; const c = calc(); S = antes; return c; }
+function aviso(t) { $('escToast').textContent = t; setTimeout(() => { $('escToast').textContent = ''; }, 2500); }
+
+function pintarEsc() {
+  if (!ESC.length) { $('escList').innerHTML = '<div class="esc-empty">Todavía no guardaste ningún escenario. Si exportás así, sale solo el que estás viendo.</div>'; return; }
+  $('escList').innerHTML = '<table><thead><tr><th>Escenario</th><th>Avisos/mes</th><th>Charlas/mes</th><th>Tu costo</th><th>Precio</th><th>Ganancia</th><th></th></tr></thead><tbody>' +
+    ESC.map((e, i) => { const c = calcDe(e.s); return `<tr><td>${esc(e.nombre)}</td><td>${num(c.avisosMes)}</td><td>${num(e.s.charlas)}</td>` +
+      `<td>${usd(c.totalR, 0)}</td><td>${usd(c.precio, 0)}</td><td>${usd(c.ganancia, 0)}</td>` +
+      `<td><button class="btn ghost small" data-cargar="${i}" type="button">Cargar</button><button class="btn ghost small" data-borrar="${i}" type="button">Borrar</button></td></tr>`; }).join('') +
+    '</tbody></table>';
+}
+$('escList').addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  if (b.dataset.cargar) { const e = ESC[+b.dataset.cargar]; S = structuredClone(e.s); $('escNombre').value = e.nombre; render(); aviso('Cargado: ' + e.nombre); }
+  if (b.dataset.borrar) { const e = ESC.splice(+b.dataset.borrar, 1)[0]; saveEsc(); pintarEsc(); aviso('Borrado: ' + e.nombre); }
+});
+$('escGuardar').addEventListener('click', () => {
+  const nombre = $('escNombre').value.trim() || ('Escenario ' + (ESC.length + 1));
+  // El precio se congela tal como se ve, para que el PDF diga lo mismo que la pantalla.
+  const st = structuredClone(S); st.fijo = 'precio'; st.precio = calc().precio;
+  const i = ESC.findIndex(e => e.nombre === nombre);
+  if (i >= 0) ESC[i] = { nombre, s: st }; else ESC.push({ nombre, s: st });
+  saveEsc(); pintarEsc(); aviso((i >= 0 ? 'Actualizado: ' : 'Guardado: ') + nombre);
+});
+$('cliente').addEventListener('input', e => { try { localStorage.setItem('cliente-respondelo', e.target.value); } catch (x) {} });
+
+function lista() { return ESC.length ? ESC : [{ nombre: 'Propuesta', s: structuredClone(S) }]; }
+function cabecera(titulo) {
+  const cli = $('cliente').value.trim();
+  const fecha = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `<div class="pr-head"><div><h1>${titulo}</h1><div class="pr-brand"><img src="${$('hl-pw-logo').src}" alt="">Respondelo · MflowSuite</div></div>` +
+    `<div class="meta">${cli ? 'Para: <b>' + esc(cli) + '</b><br>' : ''}${fecha}</div></div>`;
+}
+function pdfCliente() {
+  const tarjetas = lista().map(e => { const c = calcDe(e.s); return `<div class="pr-card"><h2>${esc(e.nombre)}</h2>` +
+    `<div class="pr-price">${usd(c.precio, 0)} <small>por mes</small></div><ul>` +
+    `<li>Asistente con inteligencia artificial que atiende por WhatsApp las 24 horas</li>` +
+    `<li>${num(c.avisosMes)} avisos de saldo por mes</li>` +
+    `<li>Hasta ${num(e.s.charlas)} conversaciones por mes</li>` +
+    `<li>Panel para que el equipo vea y conteste las conversaciones</li>` +
+    `<li>El número sigue funcionando en la app de WhatsApp del celular</li>` +
+    `<li>Servidor propio y dedicado</li></ul></div>`; }).join('');
+  return cabecera('Propuesta de servicio') +
+    `<p class="pr-intro">Atención automática por WhatsApp con avisos de saldo a cada persona. Estas son las opciones según el volumen de avisos y conversaciones de cada mes.</p>` +
+    `<div class="pr-grid">${tarjetas}</div>` +
+    `<p class="pr-foot">Precios en dólares estadounidenses por mes, sin IVA. Incluyen el envío de los avisos por WhatsApp, la inteligencia artificial y el servidor.</p>`;
+}
+function pdfInterno() {
+  const filas = lista().map(e => { const c = calcDe(e.s); return `<tr><td>${esc(e.nombre)}<br><span style="color:#64748B">${e.s.hPlan} ${PERIODO_TXT[e.s.hPeriodo].toLowerCase()} · ${num(c.avisosMes)} avisos · ${num(e.s.charlas)} charlas</span></td>` +
+    ['host', 'yc', 'meta', 'ai'].map(k => `<td>${usd(c.L[k].fin)}</td>`).join('') +
+    `<td><b>${usd(c.totalR, 0)}</b></td><td><b>${usd(c.precio, 0)}</b></td><td>${usd(c.ganancia, 0)}</td><td>${Math.round(c.sobrePrecio)}%</td></tr>`; }).join('');
+  return cabecera('Escenarios de costo y precio · interno') +
+    `<p class="pr-intro">Uso interno, no mostrar al cliente. Costos en dólares por mes con IVA ${S.iva}%${S.perc ? ', percepción ' + S.perc + '%' : ''} y colchón ${S.colchon}%.</p>` +
+    `<table class="pr-table"><thead><tr><th>Escenario</th><th>Servidor</th><th>Conexión</th><th>Meta</th><th>OpenAI</th><th>Costo</th><th>Precio</th><th>Ganancia</th><th>% del precio</th></tr></thead><tbody>${filas}</tbody></table>` +
+    `<p class="pr-foot">Tarifas relevadas el 29-nov-2026: Hostinger, YCloud (sin recargo sobre Meta) y Meta para Argentina.</p>`;
+}
+function imprimir(html) { $('print').innerHTML = html; window.print(); }
+$('pdfCliente').addEventListener('click', () => imprimir(pdfCliente()));
+$('pdfInterno').addEventListener('click', () => imprimir(pdfInterno()));
+pintarEsc();
 
 setTimeout(function() {
   var BRAND='MflowSuite', LS=28, HD=290, FHD=680, SQD=480, LSQ=500, ID=650, THR=0.2;
