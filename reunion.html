@@ -101,12 +101,44 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
 @page { size: A4; margin: 14mm; }
 @media print {
   body { background: #fff; font-size: 10.5pt; }
-  nav, .actions, .hl-pw-wrap { display: none; }
+  nav, .actions, .hl-pw-wrap, .help { display: none; }
   .card { box-shadow: none; break-inside: avoid; }
   section { margin-top: 16px; }
   .q .nota:empty { display: none; }
   .flow { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* Ayuda (?): la explicación aparece al pasar el mouse o al tocarla. Oculta con display:none para no agrandar la página. */
+.help { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line2); color: var(--dim); background: transparent; padding: 0;
+  font: 700 10px/1 var(--sans); cursor: help; position: relative; margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; flex: none; }
+.help:hover, .help:focus { border-color: var(--green); color: var(--green); outline: none; }
+.help::after { content: attr(data-tip); display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(250px, 70vw); background: var(--text); color: var(--card); font: 400 12px/1.45 var(--sans);
+  padding: 8px 10px; border-radius: 8px; z-index: 30; white-space: normal; text-align: left; box-shadow: 0 10px 15px rgba(15,23,42,.15); }
+.help:hover::after, .help:focus::after { display: block; }
+.help.r::after { left: auto; right: -6px; transform: none; }
+.help.l::after { left: -6px; transform: none; }
+.help.nohint { cursor: pointer; } .help.nohint::after { content: none; }
+.lblrow { display: flex; align-items: center; min-height: 18px; }
+
+/* Ventana de los tipos de plantilla */
+button.help { background: transparent; padding: 0; }
+.help.nohint { cursor: pointer; } .help.nohint::after { content: none; }
+.pop { border: 1px solid var(--line); border-radius: 14px; padding: 20px; width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--card); color: var(--text); box-shadow: 0 20px 25px rgba(15,23,42,.2); font-family: var(--sans); }
+.pop::backdrop { background: rgba(15,23,42,.35); }
+.pop-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pop h3 { font: 600 1rem var(--mono); margin: 0; }
+.pop-x { border: 0; background: var(--card2); color: var(--text); width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; }
+.pop-x:hover { background: var(--line); } .pop-x:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.pop-intro { color: var(--muted); font-size: .88rem; margin: 8px 0 14px; }
+.tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.tipo { border: 1px solid var(--line2); border-radius: 10px; padding: 14px; min-width: 0; }
+.tipo-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tipo-h b { font-size: .95rem; } .tipo-h span { font: 600 .78rem var(--mono); color: var(--green); white-space: nowrap; }
+.tipo p { font-size: .84rem; color: var(--muted); margin: 6px 0 10px; }
+.burbuja { background: #E7F6E1; color: #0F172A; border-radius: 12px 12px 12px 3px; padding: 10px 12px; font-size: .86rem; line-height: 1.5; box-shadow: 0 1px 1px rgba(15,23,42,.08); }
+.pop-ojo { margin: 14px 0 0; font-size: .82rem; color: var(--muted); background: var(--card2); border-radius: 8px; padding: 10px 12px; }
 </style>
 </head>
 <body>
@@ -123,9 +155,9 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
     <h2 id="h-flow">El recorrido de un mensaje</h2>
     <div class="flow">
       <div class="step"><h3>Escribe al número del negocio</h3><p>La persona usa su WhatsApp de siempre. Siempre habla con un solo número.</p></div>
-      <div class="step"><h3>Contesta el asistente</h3><p>Responde las dudas frecuentes y, si escribe desde el celular registrado, le dice su saldo.</p></div>
-      <div class="step"><h3>Pasa a su asesor</h3><p>Lo que el asistente no debe resolver va al asesor asignado de esa persona, y el asesor recibe un aviso.</p></div>
-      <div class="step"><h3>El asesor contesta desde el panel</h3><p>Con el mismo número del negocio. Mientras tanto el asistente no interviene, y queda todo registrado.</p></div>
+      <div class="step"><h3>Contesta el asistente</h3><p>Responde las dudas frecuentes y, si escribe desde el celular registrado<span class="help l" tabindex="0" role="img" aria-label="El número de WhatsApp que figura en la ficha de su tarjeta. Si escribe desde otro número, el asistente no da el saldo." data-tip="El número de WhatsApp que figura en la ficha de su tarjeta. Si escribe desde otro número, el asistente no da el saldo.">?</span>, le dice su saldo.</p></div>
+      <div class="step"><h3 class="lblrow">Pasa a su asesor<span class="help l" tabindex="0" role="img" aria-label="La persona del equipo a cargo de esa tarjeta. Se elige en la ficha de cada persona." data-tip="La persona del equipo a cargo de esa tarjeta. Se elige en la ficha de cada persona.">?</span></h3><p>Lo que el asistente no debe resolver va al asesor asignado de esa persona, y el asesor recibe un aviso.</p></div>
+      <div class="step"><h3 class="lblrow">El asesor contesta desde el panel<span class="help r" tabindex="0" role="img" aria-label="La página web de Respondelo donde el equipo ve y contesta las conversaciones. Funciona en la compu y en el celular." data-tip="La página web de Respondelo donde el equipo ve y contesta las conversaciones. Funciona en la compu y en el celular.">?</span></h3><p>Con el mismo número del negocio. Mientras tanto el asistente no interviene, y queda todo registrado.</p></div>
     </div>
   </section>
 
@@ -136,8 +168,8 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
       <tbody>
         <tr><td>Asistente con IA por WhatsApp</td><td><span class="chip ok">Ya existe</span></td><td>Contesta con la información que cargue el negocio.</td></tr>
         <tr><td>Panel con bandeja de conversaciones</td><td><span class="chip ok">Ya existe</span></td><td>El equipo ve y contesta lo mismo que ve el asistente.</td></tr>
-        <tr><td>Envíos masivos con plantilla</td><td><span class="chip ok">Ya existe</span></td><td>Cada persona recibe su nombre y su monto. Quien no quiere más avisos queda dado de baja.</td></tr>
-        <tr><td>Seguir usando la app de WhatsApp en el celular</td><td><span class="chip ok">Ya existe</span></td><td>Coexistencia: si alguien contesta desde la app, el asistente se calla.</td></tr>
+        <tr><td>Envíos masivos con plantilla<button type="button" class="help nohint" popovertarget="popPlantilla" aria-label="Qué es cada tipo de plantilla, con ejemplos">?</button></td><td><span class="chip ok">Ya existe</span></td><td>Cada persona recibe su nombre y su monto. Quien no quiere más avisos queda dado de baja.</td></tr>
+        <tr><td>Seguir usando la app de WhatsApp en el celular<span class="help l" tabindex="0" role="img" aria-label="Se llama coexistencia: el mismo número funciona a la vez en Respondelo y en la app WhatsApp Business del celular." data-tip="Se llama coexistencia: el mismo número funciona a la vez en Respondelo y en la app WhatsApp Business del celular.">?</span></td><td><span class="chip ok">Ya existe</span></td><td>Coexistencia: si alguien contesta desde la app, el asistente se calla.</td></tr>
         <tr><td>Saldos de cada tarjeta</td><td><span class="chip new">A construir</span></td><td>Una base aparte que se actualiza cada mes y se ve en la ficha de cada persona.</td></tr>
         <tr><td>Aviso automático de saldo por vencer</td><td><span class="chip new">A construir</span></td><td>Se arma solo un día fijo del mes y queda listo para que alguien lo apruebe.</td></tr>
         <tr><td>Asesor asignado a cada persona</td><td><span class="chip new">A construir</span></td><td>Derivación a ese asesor, aviso solo para él y bandeja con solo sus personas.</td></tr>
@@ -148,7 +180,7 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
 
   <section class="card" aria-labelledby="h-saldo">
     <h2 id="h-saldo">Los saldos</h2>
-    <p>Van en una <b>base aparte</b>, no escritos a mano en la ficha. Cambian todos los meses, vienen del sistema de ellos y son datos financieros: separados se actualizan sin pisar nada y queda el historial de cada mes.</p>
+    <p>Van en una <b>base aparte</b><span class="help l" tabindex="0" role="img" aria-label="Una tabla propia con el saldo de cada tarjeta, mes por mes. Se actualiza sin tocar la ficha de la persona." data-tip="Una tabla propia con el saldo de cada tarjeta, mes por mes. Se actualiza sin tocar la ficha de la persona.">?</span>, no escritos a mano en la ficha. Cambian todos los meses, vienen del sistema de ellos y son datos financieros: separados se actualizan sin pisar nada y queda el historial de cada mes.</p>
     <p>El asistente da el saldo <b>solo si le escriben desde el WhatsApp registrado de esa tarjeta</b>. Por la web o por Instagram no lo da, porque no hay forma de saber quién escribe.</p>
     <p><b>Cómo podrían llegar los datos:</b></p>
     <ul>
@@ -160,8 +192,8 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
 
   <section class="card" aria-labelledby="h-aviso">
     <h2 id="h-aviso">El aviso de fin de mes</h2>
-    <p>Un día fijo, por ejemplo el 20, el sistema arma el envío con quienes tienen saldo que vence a fin de mes, cada uno con su monto y la fecha. Queda <b>listo para aprobar</b>: una persona lo revisa y lo envía. Si la persona contesta, responde el asistente.</p>
-    <p>Un número de WhatsApp nuevo arranca pudiendo escribirles a unas <b>250 personas distintas por día</b>. Los primeros meses, 2.250 avisos llevan unos 9 días; por eso conviene empezar el 20 y no el 28. Con buen uso, Meta sube ese límite.</p>
+    <p>Un día fijo, por ejemplo el 20, el sistema arma el envío con quienes tienen saldo que vence a fin de mes, cada uno con su monto y la fecha. Queda <b>listo para aprobar</b><span class="help l" tabindex="0" role="img" aria-label="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar." data-tip="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar.">?</span>: una persona lo revisa y lo envía. Si la persona contesta, responde el asistente.</p>
+    <p>Un número de WhatsApp nuevo arranca pudiendo escribirles a unas <b>250 personas distintas por día</b><span class="help l" tabindex="0" role="img" aria-label="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes." data-tip="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes.">?</span>. Los primeros meses, 2.250 avisos llevan unos 9 días; por eso conviene empezar el 20 y no el 28. Con buen uso, Meta sube ese límite.</p>
   </section>
 
   <section class="card" aria-labelledby="h-asesor">
@@ -190,7 +222,7 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
         <h3>Avisarle al asesor y que conteste desde el panel</h3>
         <ul>
           <li>La persona sigue hablando con el número del negocio.</li>
-          <li>Cada asesor ve solo a sus personas. Quien no tiene asesor va a una persona de guardia.</li>
+          <li>Cada asesor ve solo a sus personas. Quien no tiene asesor va a una persona de guardia<span class="help l" tabindex="0" role="img" aria-label="Alguien del equipo que recibe las charlas de quienes no tienen asesor asignado." data-tip="Alguien del equipo que recibe las charlas de quienes no tienen asesor asignado.">?</span>.</li>
           <li>El aviso lleva solo el nombre y el link, nunca el saldo.</li>
         </ul>
       </div>
@@ -198,9 +230,9 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
     <div class="tbl" style="margin-top:14px"><table>
       <thead><tr><th>Cómo se avisa al asesor</th><th>Costo</th><th>Comentario</th></tr></thead>
       <tbody>
-        <tr><td>WhatsApp desde el número del negocio</td><td>US$ 0,026 por aviso</td><td>Unos US$ 8 por mes con 300 derivaciones. Es lo que el asesor ve seguro.</td></tr>
-        <tr><td>Notificación del panel en el celular</td><td>Sin costo</td><td>Ya existe; hay que hacer que le llegue solo al asesor de esa persona.</td></tr>
-        <tr><td>Telegram</td><td>Sin costo</td><td>Ya existe; hoy va a un solo grupo.</td></tr>
+        <tr><td>WhatsApp desde el número del negocio<span class="help l" tabindex="0" role="img" aria-label="Se manda como plantilla de utilidad, porque el asesor no siempre le escribió al número en las últimas 24 horas." data-tip="Se manda como plantilla de utilidad, porque el asesor no siempre le escribió al número en las últimas 24 horas.">?</span></td><td>US$ 0,026 por aviso</td><td>Unos US$ 8 por mes con 300 derivaciones. Es lo que el asesor ve seguro.</td></tr>
+        <tr><td>Notificación del panel en el celular<span class="help l" tabindex="0" role="img" aria-label="El aviso que muestra el celular cuando el panel de Respondelo está instalado como app. Es gratis." data-tip="El aviso que muestra el celular cuando el panel de Respondelo está instalado como app. Es gratis.">?</span></td><td>Sin costo</td><td>Ya existe; hay que hacer que le llegue solo al asesor de esa persona.</td></tr>
+        <tr><td>Telegram<span class="help l" tabindex="0" role="img" aria-label="App de mensajería gratuita. Respondelo puede mandar los avisos a un grupo de Telegram." data-tip="App de mensajería gratuita. Respondelo puede mandar los avisos a un grupo de Telegram.">?</span></td><td>Sin costo</td><td>Ya existe; hoy va a un solo grupo.</td></tr>
       </tbody>
     </table></div>
   </section>
@@ -227,6 +259,27 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
       </div>
     </a>
   </div>
+</div>
+
+<div id="popPlantilla" popover class="pop" aria-labelledby="popTit">
+  <div class="pop-head">
+    <h3 id="popTit">Tipos de plantilla de WhatsApp</h3>
+    <button type="button" class="pop-x" popovertarget="popPlantilla" popovertargetaction="hide" aria-label="Cerrar">×</button>
+  </div>
+  <p class="pop-intro">Una plantilla es un mensaje que Meta aprueba de antemano. Hace falta para escribirle a alguien que no habló con el número en las últimas 24 horas. Meta cobra según el tipo.</p>
+  <div class="tipos">
+    <div class="tipo">
+      <div class="tipo-h"><b>Utilidad</b><span>US$ 0,026 c/u</span></div>
+      <p>Para avisar algo sobre lo que la persona ya tiene: saldo, vencimientos, recordatorios de pago, estado de un trámite.</p>
+      <div class="burbuja">Hola Ana, te recordamos que en tu tarjeta quedan <b>$18.500</b> que vencen el <b>31/12</b>. Si tenés alguna duda, respondé este mensaje.</div>
+    </div>
+    <div class="tipo">
+      <div class="tipo-h"><b>Marketing</b><span>US$ 0,0618 c/u</span></div>
+      <p>Para promocionar u ofrecer algo: descuentos, novedades, invitaciones a comprar.</p>
+      <div class="burbuja">¡Hola Ana! Este mes usá tu tarjeta en los comercios adheridos y tenés <b>10% de descuento</b>. ¡Aprovechalo!</div>
+    </div>
+  </div>
+  <p class="pop-ojo">Si un aviso de utilidad suma algo promocional, como «pagá hoy y tenés descuento», Meta lo pasa a marketing y cuesta más del doble. Para los saldos conviene el aviso puro.</p>
 </div>
 
 <script>

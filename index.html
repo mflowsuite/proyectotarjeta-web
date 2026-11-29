@@ -5,7 +5,26 @@
 <script>if(location.protocol==='http:'&&location.hostname.endsWith('mflowsuite.com'))location.replace('https:'+location.href.slice(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Ventana de los tipos de plantilla */
+button.help { background: transparent; padding: 0; }
+.help.nohint { cursor: pointer; } .help.nohint::after { content: none; }
+.pop { border: 1px solid var(--line); border-radius: 14px; padding: 20px; width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--card); color: var(--text); box-shadow: 0 20px 25px rgba(15,23,42,.2); font-family: var(--sans); }
+.pop::backdrop { background: rgba(15,23,42,.35); }
+.pop-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pop h3 { font: 600 1rem var(--mono); margin: 0; }
+.pop-x { border: 0; background: var(--card2); color: var(--text); width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; }
+.pop-x:hover { background: var(--line); } .pop-x:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.pop-intro { color: var(--muted); font-size: .88rem; margin: 8px 0 14px; }
+.tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.tipo { border: 1px solid var(--line2); border-radius: 10px; padding: 14px; min-width: 0; }
+.tipo-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tipo-h b { font-size: .95rem; } .tipo-h span { font: 600 .78rem var(--mono); color: var(--green); white-space: nowrap; }
+.tipo p { font-size: .84rem; color: var(--muted); margin: 6px 0 10px; }
+.burbuja { background: #E7F6E1; color: #0F172A; border-radius: 12px 12px 12px 3px; padding: 10px 12px; font-size: .86rem; line-height: 1.5; box-shadow: 0 1px 1px rgba(15,23,42,.08); }
+.pop-ojo { margin: 14px 0 0; font-size: .82rem; color: var(--muted); background: var(--card2); border-radius: 8px; padding: 10px 12px; }
+</style>
 <title>Costo mensual Respondelo</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
 <style>
@@ -219,7 +238,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
             <input type="range" id="avisosR" min="0" max="10000" step="50" aria-label="Avisos por envío">
           </div>
           <div class="field"><label for="envios">Envíos por mes</label><input type="number" id="envios" min="0" step="1"><span class="hint">Una tanda por mes = 1</span></div>
-          <div class="field"><span class="lbl">Tipo de plantilla</span><div class="seg" id="cat"></div><span class="hint" id="catHint"></span></div>
+          <div class="field"><div class="lblrow"><span class="lbl">Tipo de plantilla</span><button type="button" class="help nohint" popovertarget="popPlantilla" aria-label="Qué es cada tipo de plantilla, con ejemplos">?</button></div><div class="seg" id="cat"></div><span class="hint" id="catHint"></span></div>
         </div>
         <div class="detail" id="d-meta"></div>
       </section>
@@ -316,6 +335,27 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
 </div>
 
 <div class="print-only" id="print"></div>
+
+<div id="popPlantilla" popover class="pop" aria-labelledby="popTit">
+  <div class="pop-head">
+    <h3 id="popTit">Tipos de plantilla de WhatsApp</h3>
+    <button type="button" class="pop-x" popovertarget="popPlantilla" popovertargetaction="hide" aria-label="Cerrar">×</button>
+  </div>
+  <p class="pop-intro">Una plantilla es un mensaje que Meta aprueba de antemano. Hace falta para escribirle a alguien que no habló con el número en las últimas 24 horas. Meta cobra según el tipo.</p>
+  <div class="tipos">
+    <div class="tipo">
+      <div class="tipo-h"><b>Utilidad</b><span>US$ 0,026 c/u</span></div>
+      <p>Para avisar algo sobre lo que la persona ya tiene: saldo, vencimientos, recordatorios de pago, estado de un trámite.</p>
+      <div class="burbuja">Hola Ana, te recordamos que en tu tarjeta quedan <b>$18.500</b> que vencen el <b>31/12</b>. Si tenés alguna duda, respondé este mensaje.</div>
+    </div>
+    <div class="tipo">
+      <div class="tipo-h"><b>Marketing</b><span>US$ 0,0618 c/u</span></div>
+      <p>Para promocionar u ofrecer algo: descuentos, novedades, invitaciones a comprar.</p>
+      <div class="burbuja">¡Hola Ana! Este mes usá tu tarjeta en los comercios adheridos y tenés <b>10% de descuento</b>. ¡Aprovechalo!</div>
+    </div>
+  </div>
+  <p class="pop-ojo">Si un aviso de utilidad suma algo promocional, como «pagá hoy y tenés descuento», Meta lo pasa a marketing y cuesta más del doble. Para los saldos conviene el aviso puro.</p>
+</div>
 
 <script>
 // Precios en dólares. Hostinger: [primer período (promo), renovación] por período completo.
