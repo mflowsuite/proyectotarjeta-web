@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Costo mensual Respondelo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: columna de conceptos editables a la izquierda, resumen fijo a la derecha (apilado en el celular). Modo día, pedido por Martín: tema claro único, a propósito. */
+:root {
+  --bg: #F4F7FA; --card: #FFFFFF; --card2: #F1F5F9; --line: #E2E8F0; --line2: #CBD5E1;
+  --text: #0F172A; --muted: #475569; --dim: #64748B;
+  --green: #15803D; --green-bg: rgba(22,163,74,.10); --green-line: rgba(22,163,74,.45);
+  --orange: #B45309; --on-green: #FFFFFF;
+  --badge: rgba(15,23,42,.62); --badge-dim: rgba(15,23,42,.4);
+  --mono: 'Fira Code', ui-monospace, Consolas, monospace;
+  --sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.6; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 32px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header h1 { font-family: var(--mono); font-size: 1.6rem; font-weight: 600; margin: 0; text-wrap: balance; }
+header h1 span { color: var(--green); }
+header p { color: var(--muted); margin: 6px 0 0; max-width: 64ch; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; margin-top: 28px; align-items: start; }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; min-width: 0; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.card-head h2 { font-family: var(--mono); font-size: .95rem; font-weight: 600; margin: 0; }
+.card-head .sub { color: var(--dim); font-size: .78rem; }
+.line-total { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--green); font-weight: 600; font-size: .95rem; white-space: nowrap; }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .field .lbl { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.field .hint { font-size: .75rem; color: var(--dim); }
+
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { background: transparent; color: var(--text); border: 1px solid var(--line2); padding: 6px 12px; border-radius: 20px;
+  font: 600 .8rem var(--sans); cursor: pointer; transition: all 150ms ease; }
+.seg button:hover { border-color: var(--green); color: var(--green); }
+.seg button.on { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+.seg button:focus-visible, input:focus-visible, .copy:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+input[type=number] { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line2); border-radius: 8px;
+  padding: 8px 12px; font: 500 .95rem var(--mono); font-variant-numeric: tabular-nums; transition: border-color 200ms ease; }
+input[type=number]:hover { border-color: var(--green-line); }
+input[type=number]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-bg); outline: none; }
+input[type=range] { width: 100%; accent-color: var(--green); cursor: pointer; }
+
+.detail { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line2); color: var(--muted); font-size: .8rem;
+  display: flex; flex-wrap: wrap; gap: 4px 18px; font-variant-numeric: tabular-nums; }
+.detail b { color: var(--text); font-weight: 500; font-family: var(--mono); }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); cursor: pointer; }
+.check input { accent-color: var(--green); cursor: pointer; }
+
+/* Resumen */
+.sum { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); border-color: var(--green-line); }
+@media (max-width: 900px) { .sum { position: static; } }
+.sum .eyebrow { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.big { font-family: var(--mono); font-size: 2.6rem; font-weight: 700; color: var(--green); line-height: 1.1; font-variant-numeric: tabular-nums; margin: 4px 0 2px; }
+.big small { font-size: .9rem; color: var(--muted); font-weight: 500; }
+.year { color: var(--muted); font-size: .85rem; }
+.year b { color: var(--text); font-family: var(--mono); font-weight: 500; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; }
+th, td { padding: 7px 0; text-align: right; font-size: .82rem; border-bottom: 1px solid var(--line); }
+th { color: var(--dim); font-weight: 600; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; }
+th:first-child, td:first-child { text-align: left; }
+td { font-family: var(--mono); }
+td:first-child { font-family: var(--sans); color: var(--text); }
+tr.tot td { color: var(--text); font-weight: 600; padding-top: 10px; }
+tr.cli td { color: var(--green); font-weight: 700; border-bottom: 0; }
+tr.gan td { color: var(--muted); border-bottom: 0; padding-top: 0; }
+td.pct { color: var(--dim); }
+.cliente { margin-top: 16px; background: var(--green-bg); border: 1px solid var(--green-line); border-radius: 10px; padding: 14px; }
+.cliente h3 { margin: 0 0 10px; font: 600 .72rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--green); }
+.cliente .adj { margin-top: 0; }
+.cliente .res { margin-top: 10px; display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
+.cliente .res div { display: flex; justify-content: space-between; gap: 12px; }
+.cliente .res b { color: var(--text); font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+.cliente .res .neg b { color: #B91C1C; }
+.pre { margin-top: 16px; background: var(--card2); border-radius: 8px; padding: 12px 14px; font-size: .8rem; color: var(--muted); }
+.pre h3 { margin: 0 0 6px; font: 600 .72rem var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--orange); }
+.pre div { display: flex; justify-content: space-between; gap: 12px; }
+.pre b { color: var(--text); font-family: var(--mono); font-weight: 500; white-space: nowrap; }
+.adj { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.copy { margin-top: 16px; width: 100%; background: var(--green); color: var(--on-green); border: 0; border-radius: 8px; padding: 11px 16px;
+  font: 700 .88rem var(--sans); cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
+.copy:hover { opacity: .88; transform: translateY(-1px); }
+.toast { min-height: 1.2em; margin-top: 6px; font-size: .75rem; color: var(--green); text-align: center; }
+.note { color: var(--dim); font-size: .75rem; margin-top: 24px; max-width: 80ch; }
+
+/* Powered by MflowSuite */
+#hl-pw-scene { position: relative; display: inline-block; margin-top: .75rem; }
+#hl-pw-row { display: inline-flex; align-items: center; font-family: var(--sans); font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--badge); }
+.hl-pw-by { color: var(--badge-dim); }
+#hl-pw-slot { display: inline-block; width: 28px; height: 28px; margin: 0 5px; vertical-align: middle; flex-shrink: 0; }
+#hl-pw-logo { position: absolute; top: 0; left: 0; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; pointer-events: none; }
+#hl-pw-chars .pw-ch { display: inline-block; }
+#hl-pw-logo.pw-glow { filter: drop-shadow(0 0 6px rgba(59,130,246,.9)); }
+.hl-pw-wrap { text-align: center; padding: 12px 0 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Costo mensual <span>Respondelo</span></h1>
+    <p>Elegí planes y cantidades. Cada concepto se muestra en dólares finales, con IVA y un colchón arriba para no quedarte corto.</p>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+
+      <section class="card" aria-labelledby="h-host">
+        <div class="card-head">
+          <div><h2 id="h-host">Servidor en Hostinger</h2><div class="sub">VPS propio del cliente</div></div>
+          <div class="line-total" id="t-host">–</div>
+        </div>
+        <div class="fields">
+          <div class="field"><span class="lbl">Plan</span><div class="seg" id="hPlan"></div><span class="hint" id="hSpec"></span></div>
+          <div class="field"><span class="lbl">Forma de pago</span><div class="seg" id="hPeriodo"></div></div>
+          <div class="field"><span class="lbl">Precio</span><div class="seg" id="hPrecio"></div><span class="hint">El promo vale solo el primer período.</span></div>
+        </div>
+        <div class="detail" id="d-host"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-yc">
+        <div class="card-head">
+          <div><h2 id="h-yc">Conexión coexistencia WhatsApp</h2><div class="sub">El plan gratis ya trae API, webhook y coexistencia</div></div>
+          <div class="line-total" id="t-yc">–</div>
+        </div>
+        <div class="fields">
+          <div class="field"><span class="lbl">Plan</span><div class="seg" id="yPlan"></div></div>
+          <div class="field"><span class="lbl">Forma de pago</span><div class="seg" id="yPago"></div></div>
+        </div>
+        <div class="detail" id="d-yc"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-meta">
+        <div class="card-head">
+          <div><h2 id="h-meta">Meta (avisos de saldo)</h2><div class="sub">Tarifa Argentina, vigente desde oct-2026</div></div>
+          <div class="line-total" id="t-meta">–</div>
+        </div>
+        <div class="fields">
+          <div class="field"><label for="avisos">Avisos por envío</label>
+            <input type="number" id="avisos" min="0" step="50">
+            <input type="range" id="avisosR" min="0" max="10000" step="50" aria-label="Avisos por envío">
+          </div>
+          <div class="field"><label for="envios">Envíos por mes</label><input type="number" id="envios" min="0" step="1"><span class="hint">Una tanda por mes = 1</span></div>
+          <div class="field"><span class="lbl">Tipo de plantilla</span><div class="seg" id="cat"></div><span class="hint" id="catHint"></span></div>
+        </div>
+        <div class="detail" id="d-meta"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-ai">
+        <div class="card-head">
+          <div><h2 id="h-ai">OpenAI</h2><div class="sub">Lo que gasta el bot al contestar</div></div>
+          <div class="line-total" id="t-ai">–</div>
+        </div>
+        <div class="fields">
+          <div class="field"><label for="charlas">Charlas por mes</label>
+            <input type="number" id="charlas" min="0" step="50">
+            <input type="range" id="charlasR" min="0" max="5000" step="50" aria-label="Charlas por mes">
+          </div>
+          <div class="field"><label for="msgs">Respuestas del bot por charla</label><input type="number" id="msgs" min="0" step="1"><span class="hint">Para calcular los mensajes de respuesta en Meta</span></div>
+          <div class="field"><label for="cpc">Costo por charla (US$)</label><input type="number" id="cpc" min="0" step="0.001"><span class="hint">Referencia real: Guzel, US$ 0,018</span></div>
+        </div>
+        <div class="detail" id="d-ai"></div>
+      </section>
+
+    </div>
+
+    <aside class="card sum" aria-labelledby="h-sum">
+      <div class="eyebrow" id="h-sum">Tu costo por mes, final</div>
+      <div class="big" id="big">–</div>
+      <div class="year">Por año: <b id="year">–</b></div>
+
+      <div class="cliente">
+        <h3>Precio al cliente</h3>
+        <div class="adj">
+          <div class="field"><label for="precio">Le cobro (US$/mes)</label><input type="number" id="precio" min="0" step="5"></div>
+          <div class="field"><label for="margen">Ganancia sobre costo %</label><input type="number" id="margen" step="5"></div>
+        </div>
+        <div class="res" id="res"></div>
+      </div>
+
+      <table>
+        <thead><tr><th>Concepto</th><th>Base</th><th>Final</th><th>% precio</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+
+      <div class="adj">
+        <div class="field"><label for="iva">IVA %</label><input type="number" id="iva" min="0" step="1"><span class="hint">Argentina, servicios digitales del exterior</span></div>
+        <div class="field"><label for="colchon">Colchón %</label><input type="number" id="colchon" min="0" step="1"></div>
+        <div class="field"><label for="perc">Percepción tarjeta %</label><input type="number" id="perc" min="0" step="1"><span class="hint">30 si pagás en pesos con tarjeta; 0 con dólares propios</span></div>
+      </div>
+      <div class="detail" style="margin-top:10px">
+        <label class="check"><input type="checkbox" id="iv-host"> IVA servidor</label>
+        <label class="check"><input type="checkbox" id="iv-yc"> IVA conexión</label>
+        <label class="check"><input type="checkbox" id="iv-meta"> IVA Meta</label>
+        <label class="check"><input type="checkbox" id="iv-ai"> IVA OpenAI</label>
+      </div>
+
+      <div class="pre" id="pre"></div>
+
+      <button class="copy" id="copy" type="button">Copiar resumen</button>
+      <div class="toast" id="toast" role="status"></div>
+    </aside>
+  </div>
+
+  <p class="note">Precios relevados el 29-nov-2026: Hostinger (API de Hostinger, en dólares), YCloud (ycloud.com/pricing, sin recargo sobre Meta), Meta (calculadora oficial de WhatsApp Business para Argentina). Las respuestas del bot por WhatsApp son gratis hasta 1.000 por número y por mes. Cada línea se calcula como base + IVA + colchón y el total se redondea hacia arriba al dólar.</p>
+
+  <div class="hl-pw-wrap">
+    <a href="https://mflowsuite.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">
+      <div id="hl-pw-scene">
+        <div id="hl-pw-row" style="opacity:0;">
+          <span class="hl-pw-by">Powered by&nbsp;</span>
+          <span id="hl-pw-slot"></span>
+          <span id="hl-pw-chars"></span>
+        </div>
+        <img id="hl-pw-logo" src="data:image/jpeg;base64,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" alt="MflowSuite">
+      </div>
+    </a>
+  </div>
+</div>
+
+<script>
+// Precios en dólares. Hostinger: [primer período (promo), renovación] por período completo.
+const HOST = {
+  'KVM 1': { spec: '1 CPU · 4 GB · 50 GB',  mensual: [9.99, 19.49],  anual: [83.88, 155.88],  dos: [155.76, 287.76] },
+  'KVM 2': { spec: '2 CPU · 8 GB · 100 GB', mensual: [13.99, 24.49], anual: [119.88, 203.88], dos: [210.96, 359.76] },
+  'KVM 4': { spec: '4 CPU · 16 GB · 200 GB', mensual: [25.99, 42.99], anual: [179.88, 371.88], dos: [311.76, 695.76] },
+  'KVM 8': { spec: '8 CPU · 32 GB · 400 GB', mensual: [50.99, 73.99], anual: [341.88, 647.88], dos: [623.76, 1199.76] },
+};
+const MESES = { mensual: 1, anual: 12, dos: 24 };
+const PERIODO_TXT = { mensual: 'Mensual', anual: 'Anual', dos: 'Cada 2 años' };
+// YCloud: precio por mes según forma de pago.
+const YC = { free: { n: 'Gratis', mensual: 0, anual: 0 }, growth: { n: 'Growth', mensual: 52, anual: 39 }, pro: { n: 'Pro', mensual: 118, anual: 89 } };
+const META = { utilidad: 0.026, marketing: 0.0618 };
+const SERVICIO = 0.026, GRATIS_SERVICIO = 1000;
+
+const DEF = { hPlan: 'KVM 2', hPeriodo: 'anual', hPrecio: 1, yPlan: 'free', yPago: 'mensual', avisos: 2250, envios: 1,
+  cat: 'utilidad', charlas: 500, msgs: 3, cpc: 0.018, iva: 21, colchon: 15, perc: 0, iv: { host: true, yc: true, meta: true, ai: true },
+  // Precio al cliente: se fija el margen (y el precio sigue al costo) o se fija el precio (y el margen se recalcula).
+  margen: 50, precio: 0, fijo: 'margen' };
+let S = structuredClone(DEF);
+try { const g = JSON.parse(localStorage.getItem('costos-respondelo') || 'null'); if (g) S = { ...S, ...g, iv: { ...S.iv, ...(g.iv || {}) } }; } catch (e) {}
+const save = () => { try { localStorage.setItem('costos-respondelo', JSON.stringify(S)); } catch (e) {} };
+
+const $ = id => document.getElementById(id);
+const usd = (v, d = 2) => 'US$ ' + v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = v => v.toLocaleString('es-AR');
+
+function seg(id, opts, key) {
+  const el = $(id); el.innerHTML = '';
+  opts.forEach(([val, txt]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
+    b.setAttribute('aria-pressed', String(S[key] === val)); if (S[key] === val) b.className = 'on';
+    b.onclick = () => { S[key] = val; render(); };
+    el.appendChild(b);
+  });
+}
+function bindNum(id, key, rangeId) {
+  const i = $(id), r = rangeId && $(rangeId);
+  const set = v => { S[key] = Math.max(0, Number(v) || 0); render(); };
+  i.addEventListener('input', () => set(i.value));
+  if (r) r.addEventListener('input', () => set(r.value));
+}
+bindNum('avisos', 'avisos', 'avisosR'); bindNum('envios', 'envios'); bindNum('charlas', 'charlas', 'charlasR');
+bindNum('msgs', 'msgs'); bindNum('cpc', 'cpc'); bindNum('iva', 'iva'); bindNum('colchon', 'colchon'); bindNum('perc', 'perc');
+$('precio').addEventListener('input', e => { S.precio = Math.max(0, Number(e.target.value) || 0); S.fijo = 'precio'; render(); });
+$('margen').addEventListener('input', e => { S.margen = Number(e.target.value) || 0; S.fijo = 'margen'; render(); });
+['host', 'yc', 'meta', 'ai'].forEach(k => $('iv-' + k).addEventListener('change', e => { S.iv[k] = e.target.checked; render(); }));
+
+function calc() {
+  const h = HOST[S.hPlan], meses = MESES[S.hPeriodo], pago = h[S.hPeriodo][S.hPrecio];
+  const host = pago / meses;
+  const yc = YC[S.yPlan][S.yPago];
+  const avisosMes = S.avisos * S.envios;
+  const metaAvisos = avisosMes * META[S.cat];
+  const respuestas = S.charlas * S.msgs;
+  const cobradas = Math.max(0, respuestas - GRATIS_SERVICIO);
+  const metaResp = cobradas * SERVICIO;
+  const ai = S.charlas * S.cpc;
+  // IVA y percepción se calculan los dos sobre la base (no uno sobre el otro); el colchón va arriba de todo.
+  const imp = k => S.iv[k] ? 1 + (S.iva + S.perc) / 100 : 1;
+  const f = (base, k) => base * imp(k) * (1 + S.colchon / 100);
+  const L = {
+    host: { n: 'Servidor Hostinger', base: host, fin: f(host, 'host') },
+    yc:   { n: 'Conexión WhatsApp', base: yc, fin: f(yc, 'yc') },
+    meta: { n: 'Meta', base: metaAvisos + metaResp, fin: f(metaAvisos + metaResp, 'meta') },
+    ai:   { n: 'OpenAI', base: ai, fin: f(ai, 'ai') },
+  };
+  const total = Object.values(L).reduce((a, l) => a + l.fin, 0);
+  const totalR = Math.ceil(total);
+  let precio, margen;
+  if (S.fijo === 'precio') { precio = S.precio; margen = totalR ? (precio / totalR - 1) * 100 : 0; }
+  else { margen = S.margen; precio = Math.ceil(totalR * (1 + margen / 100)); }
+  const ganancia = precio - totalR;
+  return { h, meses, pago, L, avisosMes, metaAvisos, respuestas, cobradas, metaResp, total, totalR, imp,
+    precio, margen, ganancia, sobrePrecio: precio ? ganancia / precio * 100 : 0 };
+}
+
+function render() {
+  const c = calc();
+  seg('hPlan', Object.keys(HOST).map(k => [k, k]), 'hPlan');
+  seg('hPeriodo', Object.keys(MESES).map(k => [k, PERIODO_TXT[k]]), 'hPeriodo');
+  seg('hPrecio', [[0, 'Promo'], [1, 'Renovación']], 'hPrecio');
+  seg('yPlan', Object.keys(YC).map(k => [k, YC[k].n]), 'yPlan');
+  seg('yPago', [['mensual', 'Mensual'], ['anual', 'Anual']], 'yPago');
+  seg('cat', [['utilidad', 'Utilidad'], ['marketing', 'Marketing']], 'cat');
+  $('hSpec').textContent = c.h.spec;
+  $('catHint').textContent = 'US$ ' + String(META[S.cat]).replace('.', ',') + ' por aviso';
+
+  if (document.activeElement !== $('precio')) $('precio').value = c.precio;
+  if (document.activeElement !== $('margen')) $('margen').value = Math.round(c.margen * 10) / 10;
+  const pct = v => (c.precio ? v / c.precio * 100 : 0).toLocaleString('es-AR', { maximumFractionDigits: 1 }) + '%';
+  $('res').innerHTML =
+    `<div class="${c.ganancia < 0 ? 'neg' : ''}"><span>Tu ganancia por mes</span><b>${usd(c.ganancia)}</b></div>` +
+    `<div><span>Tu ganancia por año</span><b>${usd(c.ganancia * 12)}</b></div>` +
+    `<div><span>Ganancia sobre el precio</span><b>${pct(c.ganancia)}</b></div>` +
+    `<div><span>Si le facturás con IVA ${S.iva}%</span><b>${usd(c.precio * (1 + S.iva / 100))}</b></div>`;
+  [['avisos', 'avisosR'], ['envios'], ['charlas', 'charlasR'], ['msgs'], ['cpc'], ['iva'], ['colchon'], ['perc']].forEach(([id, r]) => {
+    if (document.activeElement !== $(id)) $(id).value = S[id];
+    if (r && document.activeElement !== $(r)) $(r).value = S[id];
+  });
+  ['host', 'yc', 'meta', 'ai'].forEach(k => { $('iv-' + k).checked = S.iv[k]; $('t-' + k).textContent = usd(c.L[k].fin) + ' / mes'; });
+
+  $('d-host').innerHTML = `<span>Pago ${PERIODO_TXT[S.hPeriodo].toLowerCase()}: <b>${usd(c.pago)}</b></span><span>Equivale a <b>${usd(c.L.host.base)}</b> por mes sin IVA</span>`;
+  $('d-yc').innerHTML = S.yPlan === 'free'
+    ? `<span>Sin costo fijo. Los mensajes de Meta se cargan como saldo, <b>sin recargo</b>.</span>`
+    : `<span>Plan ${YC[S.yPlan].n}: <b>${usd(c.L.yc.base)}</b> por mes sin IVA${S.yPago === 'anual' ? ` · se paga <b>${usd(c.L.yc.base * 12)}</b> por año` : ''}</span>`;
+  $('d-meta').innerHTML = `<span>Avisos por mes: <b>${num(c.avisosMes)}</b> → <b>${usd(c.metaAvisos)}</b></span>` +
+    `<span>Respuestas del bot: <b>${num(c.respuestas)}</b> (${num(Math.min(c.respuestas, GRATIS_SERVICIO))} gratis) → <b>${usd(c.metaResp)}</b></span>`;
+  $('d-ai').innerHTML = `<span><b>${num(S.charlas)}</b> charlas × <b>${usd(S.cpc, 3)}</b> = <b>${usd(c.L.ai.base)}</b> sin IVA</span>`;
+
+  $('big').innerHTML = usd(c.totalR, 0) + ' <small>/ mes</small>';
+  $('year').textContent = usd(c.totalR * 12, 0);
+  $('rows').innerHTML = Object.values(c.L).map(l => `<tr><td>${l.n}</td><td>${usd(l.base)}</td><td>${usd(l.fin)}</td><td class="pct">${pct(l.fin)}</td></tr>`).join('') +
+    `<tr class="tot"><td>Tu costo</td><td>${usd(Object.values(c.L).reduce((a, l) => a + l.base, 0))}</td><td>${usd(c.totalR, 0)}</td><td class="pct">${pct(c.totalR)}</td></tr>` +
+    `<tr class="cli"><td>Precio al cliente</td><td></td><td>${usd(c.precio, 0)}</td><td>100%</td></tr>` +
+    `<tr class="gan"><td>Tu ganancia</td><td></td><td>${usd(c.ganancia, 0)}</td><td>${pct(c.ganancia)}</td></tr>`;
+
+  const metaFinal = c.L.meta.fin;
+  $('pre').innerHTML = `<h3>Pagos por adelantado</h3>` +
+    `<div><span>Hostinger, ${PERIODO_TXT[S.hPeriodo].toLowerCase()}</span><b>${usd(c.imp('host') * (1 + S.colchon / 100) * c.pago)}</b></div>` +
+    `<div><span>Saldo para Meta, cada mes</span><b>${usd(metaFinal)}</b></div>` +
+    (S.yPlan !== 'free' && S.yPago === 'anual' ? `<div><span>Plan de conexión, anual</span><b>${usd(c.L.yc.fin * 12)}</b></div>` : '');
+  save();
+  window._c = c;
+}
+
+$('copy').addEventListener('click', () => {
+  const c = window._c;
+  const txt = [
+    'Costo mensual Respondelo (USD finales, IVA ' + S.iva + '%' + (S.perc ? ' + percepción ' + S.perc + '%' : '') + ' + colchón ' + S.colchon + '%)',
+    ...Object.values(c.L).map(l => '- ' + l.n + ': ' + usd(l.fin)),
+    'Mi costo por mes: ' + usd(c.totalR, 0) + ' (por año ' + usd(c.totalR * 12, 0) + ')',
+    'Precio al cliente: ' + usd(c.precio, 0) + ' por mes',
+    'Ganancia: ' + usd(c.ganancia, 0) + ' por mes (' + Math.round(c.margen) + '% sobre costo, ' + Math.round(c.sobrePrecio) + '% del precio)',
+    '',
+    'Supuestos: ' + S.hPlan + ' ' + PERIODO_TXT[S.hPeriodo].toLowerCase() + ', conexión plan ' + YC[S.yPlan].n + ', ' +
+      num(c.avisosMes) + ' avisos de ' + S.cat + ' por mes, ' + num(S.charlas) + ' charlas por mes.',
+  ].join('\n');
+  const t = $('toast');
+  navigator.clipboard.writeText(txt).then(() => { t.textContent = 'Resumen copiado'; },
+    () => { t.textContent = 'No se pudo copiar. Seleccioná la tabla y copiala a mano.'; });
+  setTimeout(() => { t.textContent = ''; }, 2500);
+});
+
+render();
+
+setTimeout(function() {
+  var BRAND='MflowSuite', LS=28, HD=290, FHD=680, SQD=480, LSQ=500, ID=650, THR=0.2;
+  var scene=document.getElementById('hl-pw-scene'), row=document.getElementById('hl-pw-row'),
+      charsEl=document.getElementById('hl-pw-chars'), slotEl=document.getElementById('hl-pw-slot'),
+      logo=document.getElementById('hl-pw-logo');
+  if(!scene||!row||!charsEl||!slotEl||!logo) return;
+  var spans=[];
+  for(var i=0;i<BRAND.length;i++){ var s=document.createElement('span'); s.className='pw-ch'; s.textContent=BRAND[i];
+    s.style.color='var(--badge)'; s.style.fontWeight='600'; charsEl.appendChild(s); spans.push(s); }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    row.style.opacity=1; requestAnimationFrame(function(){ var sr=scene.getBoundingClientRect(), er=slotEl.getBoundingClientRect();
+      logo.style.transform='translate('+(er.left-sr.left)+'px,'+(er.top-sr.top)+'px)'; logo.classList.add('pw-glow'); }); return;
+  }
+  var lerp=function(a,b,t){return a+(b-a)*t;}; var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+  var arc=function(t,h){return 4*h*t*(1-t);};
+  function spring(t){ if(t<.15){var r=t/.15; return[lerp(1,1.35,r),lerp(1,.55,r)];} if(t<.40){var r=(t-.15)/.25; return[lerp(1.35,.88,r),lerp(.55,1.22,r)];}
+    if(t<.70){var r=(t-.40)/.30; return[lerp(.88,1.04,r),lerp(1.22,.96,r)];} var r=(t-.70)/.30; return[lerp(1.04,1,r),lerp(.96,1,r)]; }
+  function air(t){ if(t<.45) return[lerp(1,.84,t/.45),lerp(1,1.2,t/.45)]; if(t<.82) return[.84,1.2]; var r=(t-.82)/.18; return[lerp(.84,1.28,r),lerp(1.2,.68,r)]; }
+  function ctr(el){ var er=el.getBoundingClientRect(),sr=scene.getBoundingClientRect(); return{x:er.left-sr.left+er.width/2,y:er.top-sr.top+er.height/2}; }
+  function mv(cx,cy,sx,sy,rot,a){ logo.style.transform='translate('+(cx-LS/2)+'px,'+(cy-LS/2)+'px) rotate('+rot+'rad) scale('+sx+','+sy+')'; logo.style.opacity=a; }
+  var phase='intro',t0=null,idx=0,hop=null,done=false; var lpos=[],spos=null;
+  var lsq=spans.map(function(){return{at:-1};}); var lsqAt=-1,lsX=1,lsY=1;
+  function uLS(now){ for(var i=0;i<spans.length;i++){ if(lsq[i].at<0) continue; var t=clamp((now-lsq[i].at)/SQD,0,1),res=spring(t);
+    spans[i].style.transform='scaleX('+res[0]+') scaleY('+res[1]+')'; spans[i].style.color=t<.28?'#6fa8ff':'var(--badge)';
+    if(t>=1){lsq[i].at=-1;spans[i].style.transform='';spans[i].style.color='';} } }
+  function uLogo(now){ if(lsqAt<0) return; var t=clamp((now-lsqAt)/LSQ,0,1),res=spring(t); lsX=res[0];lsY=res[1]; if(t>=1){lsqAt=-1;lsX=lsY=1;} }
+  function tLogo(now){lsqAt=now;lsX=1.3;lsY=0.62;}
+  function sh(from,to,h,dur,now){hop={from:{x:from.x,y:from.y},to:{x:to.x,y:to.y},h:h,dur:dur,t0:now};}
+  function frame(now){
+    if(!t0) t0=now; uLS(now);uLogo(now);
+    if(phase==='intro'){ var t=clamp((now-t0)/ID,0,1); row.style.opacity=t; mv(-200,0,1,1,0,0);
+      if(t>=1){ lpos=spans.map(ctr);spos=ctr(slotEl); var li=spans.length-1; phase='hop';idx=li;t0=now; sh({x:lpos[li].x+55,y:spos.y},{x:lpos[li].x,y:spos.y},40,HD,now); }
+    } else if(phase==='hop'){ if(hop){ var ht=clamp((now-hop.t0)/hop.dur,0,1); var lx=lerp(hop.from.x,hop.to.x,ht); var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);
+        var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.22; var sh2=lsqAt>=0?[lsX,lsY]:air(ht); mv(lx,ly,sh2[0],sh2[1],rot,1);
+        if(ht>=1){ lsq[idx].at=now;tLogo(now); var fx=hop.to.x,fy=hop.to.y;idx--;
+          if(idx>=0){sh({x:fx,y:fy},{x:lpos[idx].x,y:spos.y},40,HD,now);} else{phase='final';t0=now;sh({x:fx,y:fy},{x:spos.x,y:spos.y},70,FHD,now);} } }
+    } else if(phase==='final'){ if(hop){ var ht=clamp((now-hop.t0)/hop.dur,0,1); var lx=lerp(hop.from.x,hop.to.x,ht); var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);
+        var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.18; var sh2=lsqAt>=0?[lsX,lsY]:air(ht); mv(lx,ly,sh2[0],sh2[1],rot,1);
+        if(ht>=1){phase='done';tLogo(now);mv(spos.x,spos.y,lsX,lsY,0,1);logo.classList.add('pw-glow');} }
+    } else if(phase==='done'){ mv(spos.x,spos.y,lsX,lsY,0,1); if(!done){done=true;return;} return; }
+    requestAnimationFrame(frame);
+  }
+  var started=false;
+  function start(){if(started)return;started=true;row.style.opacity='0';mv(-200,0,1,1,0,0);requestAnimationFrame(frame);}
+  function init(){ var obs=new IntersectionObserver(function(entries){ entries.forEach(function(e){if(e.isIntersecting){start();obs.disconnect();}}); },{threshold:THR}); obs.observe(scene); }
+  if(logo.complete){init();}else{logo.onload=init;logo.onerror=init;setTimeout(init,400);}
+},100);
+</script>
+
+</body>
+</html>
