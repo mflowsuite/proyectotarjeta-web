@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Cómo funcionaría Respondelo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: documento de una columna para leer en la reunión, con un recorrido del mensaje arriba y las preguntas con notas al final. Modo día, misma paleta que la calculadora. */
+:root {
+  --bg: #F4F7FA; --card: #FFFFFF; --card2: #F1F5F9; --line: #E2E8F0; --line2: #CBD5E1;
+  --text: #0F172A; --muted: #475569; --dim: #64748B;
+  --green: #15803D; --green-bg: rgba(22,163,74,.10); --green-line: rgba(22,163,74,.45);
+  --amber: #B45309; --amber-bg: rgba(217,119,6,.10); --amber-line: rgba(217,119,6,.40);
+  --on-green: #FFFFFF; --badge: rgba(15,23,42,.62); --badge-dim: rgba(15,23,42,.4);
+  --mono: 'Fira Code', ui-monospace, Consolas, monospace;
+  --sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+img { max-width: 100%; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .85rem; }
+nav a { color: var(--green); font-weight: 600; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 { font-family: var(--mono); font-size: 1.75rem; font-weight: 600; margin: 18px 0 6px; text-wrap: balance; line-height: 1.25; }
+h1 span { color: var(--green); }
+.lead { color: var(--muted); margin: 0; max-width: 64ch; }
+h2 { font-family: var(--mono); font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+section { margin-top: 28px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+p { margin: 0 0 10px; max-width: 68ch; }
+ul { margin: 6px 0 10px; padding-left: 20px; } li { margin: 4px 0; }
+b { font-weight: 600; }
+
+/* Recorrido de un mensaje */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: paso; }
+@media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+.step { background: var(--card2); border-radius: 10px; padding: 14px; position: relative; counter-increment: paso; min-width: 0; }
+.step::before { content: counter(paso); font: 700 .75rem var(--mono); color: var(--on-green); background: var(--green);
+  width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; margin-bottom: 8px; }
+.step h3 { font-size: .9rem; margin: 0 0 4px; }
+.step p { font-size: .82rem; color: var(--muted); margin: 0; }
+
+/* Ya existe / a construir */
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 520px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .88rem; }
+th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; white-space: nowrap; border: 1px solid; }
+.chip.ok { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
+.chip.new { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-line); }
+
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.opt { border: 1px solid var(--line2); border-radius: 10px; padding: 14px; min-width: 0; }
+.opt.rec { border-color: var(--green); background: var(--green-bg); }
+.opt h3 { font-size: .92rem; margin: 0 0 6px; }
+.opt .tag { font-size: .7rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .06em; }
+.opt p, .opt li { font-size: .84rem; }
+
+/* Maqueta de la ficha */
+.mock { border: 1px dashed var(--line2); border-radius: 10px; padding: 16px; background: var(--card2); margin-top: 10px; }
+.mock .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.mock label { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); font-weight: 600; margin-bottom: 4px; }
+.mock .sel { background: var(--card); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 12px; font-size: .88rem; display: flex; justify-content: space-between; }
+.mock .sel.nuevo { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-bg); }
+.mock .saldo { margin-top: 12px; font-size: .85rem; color: var(--muted); }
+.mock .saldo b { font-family: var(--mono); color: var(--text); }
+
+/* Preguntas */
+.q { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.q:last-child { border-bottom: 0; }
+.q input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+.q label { font-weight: 500; cursor: pointer; }
+.q .nota { grid-column: 2; min-height: 1.6em; font-size: .86rem; color: var(--text); background: var(--card2); border-radius: 6px; padding: 6px 10px; outline: none; }
+.q .nota:empty::before { content: attr(data-ph); color: var(--dim); }
+.q .nota:focus { box-shadow: 0 0 0 2px var(--green-line); }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.btn { background: var(--green); color: var(--on-green); border: 0; border-radius: 8px; padding: 10px 18px; font: 700 .88rem var(--sans); cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
+.btn:hover { opacity: .88; transform: translateY(-1px); }
+.btn:focus-visible, .q input:focus-visible, nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.hint { color: var(--dim); font-size: .78rem; }
+
+/* Powered by MflowSuite */
+#hl-pw-scene { position: relative; display: inline-block; margin-top: .75rem; }
+#hl-pw-row { display: inline-flex; align-items: center; font-family: var(--sans); font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--badge); }
+.hl-pw-by { color: var(--badge-dim); }
+#hl-pw-slot { display: inline-block; width: 28px; height: 28px; margin: 0 5px; vertical-align: middle; flex-shrink: 0; }
+#hl-pw-logo { position: absolute; top: 0; left: 0; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; pointer-events: none; }
+#hl-pw-chars .pw-ch { display: inline-block; }
+#hl-pw-logo.pw-glow { filter: drop-shadow(0 0 6px rgba(59,130,246,.9)); }
+.hl-pw-wrap { text-align: center; padding: 24px 0 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@page { size: A4; margin: 14mm; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; }
+  nav, .actions, .hl-pw-wrap { display: none; }
+  .card { box-shadow: none; break-inside: avoid; }
+  section { margin-top: 16px; }
+  .q .nota:empty { display: none; }
+  .flow { grid-template-columns: repeat(4, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <span class="hint">Proyecto tarjeta · documento interno</span>
+    <a href="./">Ir a la calculadora de costos</a>
+  </nav>
+
+  <h1>Cómo funcionaría <span>Respondelo</span></h1>
+  <p class="lead">Atención por WhatsApp para las personas que tienen la tarjeta: un asistente con IA contesta lo de siempre, avisa el saldo que vence y pasa la charla a su asesor cuando hace falta. Es la misma Respondelo que ya funciona en otros negocios, con dos piezas nuevas para este caso.</p>
+
+  <section class="card" aria-labelledby="h-flow">
+    <h2 id="h-flow">El recorrido de un mensaje</h2>
+    <div class="flow">
+      <div class="step"><h3>Escribe al número del negocio</h3><p>La persona usa su WhatsApp de siempre. Siempre habla con un solo número.</p></div>
+      <div class="step"><h3>Contesta el asistente</h3><p>Responde las dudas frecuentes y, si escribe desde el celular registrado, le dice su saldo.</p></div>
+      <div class="step"><h3>Pasa a su asesor</h3><p>Lo que el asistente no debe resolver va al asesor asignado de esa persona, y el asesor recibe un aviso.</p></div>
+      <div class="step"><h3>El asesor contesta desde el panel</h3><p>Con el mismo número del negocio. Mientras tanto el asistente no interviene, y queda todo registrado.</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-que">
+    <h2 id="h-que">Qué ya existe y qué hay que construir</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Pieza</th><th>Estado</th><th>Detalle</th></tr></thead>
+      <tbody>
+        <tr><td>Asistente con IA por WhatsApp</td><td><span class="chip ok">Ya existe</span></td><td>Contesta con la información que cargue el negocio.</td></tr>
+        <tr><td>Panel con bandeja de conversaciones</td><td><span class="chip ok">Ya existe</span></td><td>El equipo ve y contesta lo mismo que ve el asistente.</td></tr>
+        <tr><td>Envíos masivos con plantilla</td><td><span class="chip ok">Ya existe</span></td><td>Cada persona recibe su nombre y su monto. Quien no quiere más avisos queda dado de baja.</td></tr>
+        <tr><td>Seguir usando la app de WhatsApp en el celular</td><td><span class="chip ok">Ya existe</span></td><td>Coexistencia: si alguien contesta desde la app, el asistente se calla.</td></tr>
+        <tr><td>Saldos de cada tarjeta</td><td><span class="chip new">A construir</span></td><td>Una base aparte que se actualiza cada mes y se ve en la ficha de cada persona.</td></tr>
+        <tr><td>Aviso automático de saldo por vencer</td><td><span class="chip new">A construir</span></td><td>Se arma solo un día fijo del mes y queda listo para que alguien lo apruebe.</td></tr>
+        <tr><td>Asesor asignado a cada persona</td><td><span class="chip new">A construir</span></td><td>Derivación a ese asesor, aviso solo para él y bandeja con solo sus personas.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hint" style="margin-top:10px">Lo nuevo se construye apagado para los demás negocios que usan Respondelo, y se prueba primero en la instalación de demo.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-saldo">
+    <h2 id="h-saldo">Los saldos</h2>
+    <p>Van en una <b>base aparte</b>, no escritos a mano en la ficha. Cambian todos los meses, vienen del sistema de ellos y son datos financieros: separados se actualizan sin pisar nada y queda el historial de cada mes.</p>
+    <p>El asistente da el saldo <b>solo si le escriben desde el WhatsApp registrado de esa tarjeta</b>. Por la web o por Instagram no lo da, porque no hay forma de saber quién escribe.</p>
+    <p><b>Cómo podrían llegar los datos:</b></p>
+    <ul>
+      <li><b>Un Excel que se sube en el panel cada mes.</b> Lo más rápido para arrancar.</li>
+      <li><b>Su sistema nos los manda solo, todas las noches.</b> Lo ideal, si su sistema tiene esa conexión.</li>
+      <li><b>Un archivo en una carpeta compartida o por mail.</b> Un punto intermedio.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-aviso">
+    <h2 id="h-aviso">El aviso de fin de mes</h2>
+    <p>Un día fijo, por ejemplo el 20, el sistema arma el envío con quienes tienen saldo que vence a fin de mes, cada uno con su monto y la fecha. Queda <b>listo para aprobar</b>: una persona lo revisa y lo envía. Si la persona contesta, responde el asistente.</p>
+    <p>Un número de WhatsApp nuevo arranca pudiendo escribirles a unas <b>250 personas distintas por día</b>. Los primeros meses, 2.250 avisos llevan unos 9 días; por eso conviene empezar el 20 y no el 28. Con buen uso, Meta sube ese límite.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-asesor">
+    <h2 id="h-asesor">El asesor de cada persona</h2>
+    <p>Cada ficha tiene su <b>asesor</b>, elegido de un desplegable con las personas del equipo, o cargado de una vez desde el mismo Excel. Va al lado del estado; no lo reemplaza.</p>
+    <div class="mock" aria-label="Maqueta de la ficha de una persona">
+      <div class="row">
+        <div><label>Estado</label><div class="sel"><span>Cliente</span><span aria-hidden="true">▾</span></div></div>
+        <div><label>Asesor</label><div class="sel nuevo"><span>Laura Gómez</span><span aria-hidden="true">▾</span></div></div>
+      </div>
+      <div class="saldo">Tarjeta: saldo <b>$18.500</b> · vence el <b>31/12</b></div>
+    </div>
+
+    <p style="margin-top:16px"><b>Cómo le llega la charla al asesor:</b></p>
+    <div class="opts">
+      <div class="opt">
+        <h3>Mandar a la persona al WhatsApp del asesor</h3>
+        <ul>
+          <li>No hay que construir nada.</li>
+          <li>La charla se va de Respondelo: no queda registro ni se sabe si el asesor contestó.</li>
+          <li>El número personal del asesor queda en manos de todas sus personas.</li>
+        </ul>
+      </div>
+      <div class="opt rec">
+        <span class="tag">Recomendada</span>
+        <h3>Avisarle al asesor y que conteste desde el panel</h3>
+        <ul>
+          <li>La persona sigue hablando con el número del negocio.</li>
+          <li>Cada asesor ve solo a sus personas. Quien no tiene asesor va a una persona de guardia.</li>
+          <li>El aviso lleva solo el nombre y el link, nunca el saldo.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="tbl" style="margin-top:14px"><table>
+      <thead><tr><th>Cómo se avisa al asesor</th><th>Costo</th><th>Comentario</th></tr></thead>
+      <tbody>
+        <tr><td>WhatsApp desde el número del negocio</td><td>US$ 0,026 por aviso</td><td>Unos US$ 8 por mes con 300 derivaciones. Es lo que el asesor ve seguro.</td></tr>
+        <tr><td>Notificación del panel en el celular</td><td>Sin costo</td><td>Ya existe; hay que hacer que le llegue solo al asesor de esa persona.</td></tr>
+        <tr><td>Telegram</td><td>Sin costo</td><td>Ya existe; hoy va a un solo grupo.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-preg">
+    <h2 id="h-preg">Preguntas para el cliente</h2>
+    <p class="hint">Marcá las que ya se respondieron y anotá la respuesta. Las notas quedan guardadas en este navegador y salen en el PDF.</p>
+    <div id="preguntas"></div>
+    <div class="actions">
+      <button class="btn" id="pdf" type="button">Exportar PDF</button>
+      <span class="hint">En la ventana de imprimir, elegí «Guardar como PDF».</span>
+    </div>
+  </section>
+
+  <div class="hl-pw-wrap">
+    <a href="https://mflowsuite.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">
+      <div id="hl-pw-scene">
+        <div id="hl-pw-row" style="opacity:0;">
+          <span class="hl-pw-by">Powered by&nbsp;</span>
+          <span id="hl-pw-slot"></span>
+          <span id="hl-pw-chars"></span>
+        </div>
+        <img id="hl-pw-logo" src="data:image/jpeg;base64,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" alt="MflowSuite">
+      </div>
+    </a>
+  </div>
+</div>
+
+<script>
+const PREGUNTAS = [
+  '¿De qué sistema salen los saldos y cada cuánto se actualizan?',
+  '¿Con qué se identifica a cada persona: DNI, número de tarjeta o celular? ¿Todas tienen un celular registrado?',
+  '¿Cuántos asesores son? ¿Trabajan desde la compu, desde el celular o desde los dos?',
+  '¿Qué puede contestar el asistente y qué tiene que pasar siempre por el asesor?',
+  '¿Quién aprueba el envío de cada mes?',
+  '¿Ya tienen un número de WhatsApp para esto, o hay que sacar uno nuevo?',
+];
+const KEY = 'reunion-proyectotarjeta';
+let D = {};
+try { D = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+const cont = document.getElementById('preguntas');
+PREGUNTAS.forEach((txt, i) => {
+  const d = D[i] || {};
+  const q = document.createElement('div'); q.className = 'q';
+  q.innerHTML = `<input type="checkbox" id="q${i}"><label for="q${i}"></label><div class="nota" contenteditable="true" data-ph="Anotar la respuesta…" aria-label="Respuesta a la pregunta ${i + 1}"></div>`;
+  q.querySelector('label').textContent = txt;
+  const cb = q.querySelector('input'), nota = q.querySelector('.nota');
+  cb.checked = !!d.ok; nota.textContent = d.nota || '';
+  cb.addEventListener('change', () => { D[i] = { ...D[i], ok: cb.checked }; guardar(); });
+  nota.addEventListener('input', () => { D[i] = { ...D[i], nota: nota.innerText.trim() }; guardar(); });
+  cont.appendChild(q);
+});
+document.getElementById('pdf').addEventListener('click', () => window.print());
+
+setTimeout(function() {
+  var BRAND='MflowSuite', LS=28, HD=290, FHD=680, SQD=480, LSQ=500, ID=650, THR=0.2;
+  var scene=document.getElementById('hl-pw-scene'), row=document.getElementById('hl-pw-row'),
+      charsEl=document.getElementById('hl-pw-chars'), slotEl=document.getElementById('hl-pw-slot'),
+      logo=document.getElementById('hl-pw-logo');
+  if(!scene||!row||!charsEl||!slotEl||!logo) return;
+  var spans=[];
+  for(var i=0;i<BRAND.length;i++){ var s=document.createElement('span'); s.className='pw-ch'; s.textContent=BRAND[i];
+    s.style.color='var(--badge)'; s.style.fontWeight='600'; charsEl.appendChild(s); spans.push(s); }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    row.style.opacity=1; requestAnimationFrame(function(){ var sr=scene.getBoundingClientRect(), er=slotEl.getBoundingClientRect();
+      logo.style.transform='translate('+(er.left-sr.left)+'px,'+(er.top-sr.top)+'px)'; logo.classList.add('pw-glow'); }); return;
+  }
+  var lerp=function(a,b,t){return a+(b-a)*t;}; var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+  var arc=function(t,h){return 4*h*t*(1-t);};
+  function spring(t){ if(t<.15){var r=t/.15; return[lerp(1,1.35,r),lerp(1,.55,r)];} if(t<.40){var r=(t-.15)/.25; return[lerp(1.35,.88,r),lerp(.55,1.22,r)];}
+    if(t<.70){var r=(t-.40)/.30; return[lerp(.88,1.04,r),lerp(1.22,.96,r)];} var r=(t-.70)/.30; return[lerp(1.04,1,r),lerp(.96,1,r)]; }
+  function air(t){ if(t<.45) return[lerp(1,.84,t/.45),lerp(1,1.2,t/.45)]; if(t<.82) return[.84,1.2]; var r=(t-.82)/.18; return[lerp(.84,1.28,r),lerp(1.2,.68,r)]; }
+  function ctr(el){ var er=el.getBoundingClientRect(),sr=scene.getBoundingClientRect(); return{x:er.left-sr.left+er.width/2,y:er.top-sr.top+er.height/2}; }
+  function mv(cx,cy,sx,sy,rot,a){ logo.style.transform='translate('+(cx-LS/2)+'px,'+(cy-LS/2)+'px) rotate('+rot+'rad) scale('+sx+','+sy+')'; logo.style.opacity=a; }
+  var phase='intro',t0=null,idx=0,hop=null,done=false; var lpos=[],spos=null;
+  var lsq=spans.map(function(){return{at:-1};}); var lsqAt=-1,lsX=1,lsY=1;
+  function uLS(now){ for(var i=0;i<spans.length;i++){ if(lsq[i].at<0) continue; var t=clamp((now-lsq[i].at)/SQD,0,1),res=spring(t);
+    spans[i].style.transform='scaleX('+res[0]+') scaleY('+res[1]+')'; spans[i].style.color=t<.28?'#6fa8ff':'var(--badge)';
+    if(t>=1){lsq[i].at=-1;spans[i].style.transform='';spans[i].style.color='';} } }
+  function uLogo(now){ if(lsqAt<0) return; var t=clamp((now-lsqAt)/LSQ,0,1),res=spring(t); lsX=res[0];lsY=res[1]; if(t>=1){lsqAt=-1;lsX=lsY=1;} }
+  function tLogo(now){lsqAt=now;lsX=1.3;lsY=0.62;}
+  function sh(from,to,h,dur,now){hop={from:{x:from.x,y:from.y},to:{x:to.x,y:to.y},h:h,dur:dur,t0:now};}
+  function frame(now){
+    if(!t0) t0=now; uLS(now);uLogo(now);
+    if(phase==='intro'){ var t=clamp((now-t0)/ID,0,1); row.style.opacity=t; mv(-200,0,1,1,0,0);
+      if(t>=1){ lpos=spans.map(ctr);spos=ctr(slotEl); var li=spans.length-1; phase='hop';idx=li;t0=now; sh({x:lpos[li].x+55,y:spos.y},{x:lpos[li].x,y:spos.y},40,HD,now); }
+    } else if(phase==='hop'){ if(hop){ var ht=clamp((now-hop.t0)/hop.dur,0,1); var lx=lerp(hop.from.x,hop.to.x,ht); var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);
+        var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.22; var sh2=lsqAt>=0?[lsX,lsY]:air(ht); mv(lx,ly,sh2[0],sh2[1],rot,1);
+        if(ht>=1){ lsq[idx].at=now;tLogo(now); var fx=hop.to.x,fy=hop.to.y;idx--;
+          if(idx>=0){sh({x:fx,y:fy},{x:lpos[idx].x,y:spos.y},40,HD,now);} else{phase='final';t0=now;sh({x:fx,y:fy},{x:spos.x,y:spos.y},70,FHD,now);} } }
+    } else if(phase==='final'){ if(hop){ var ht=clamp((now-hop.t0)/hop.dur,0,1); var lx=lerp(hop.from.x,hop.to.x,ht); var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);
+        var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.18; var sh2=lsqAt>=0?[lsX,lsY]:air(ht); mv(lx,ly,sh2[0],sh2[1],rot,1);
+        if(ht>=1){phase='done';tLogo(now);mv(spos.x,spos.y,lsX,lsY,0,1);logo.classList.add('pw-glow');} }
+    } else if(phase==='done'){ mv(spos.x,spos.y,lsX,lsY,0,1); if(!done){done=true;return;} return; }
+    requestAnimationFrame(frame);
+  }
+  var started=false;
+  function start(){if(started)return;started=true;row.style.opacity='0';mv(-200,0,1,1,0,0);requestAnimationFrame(frame);}
+  function init(){ var obs=new IntersectionObserver(function(entries){ entries.forEach(function(e){if(e.isIntersecting){start();obs.disconnect();}}); },{threshold:THR}); obs.observe(scene); }
+  if(logo.complete){init();}else{logo.onload=init;logo.onerror=init;setTimeout(init,400);}
+},100);
+</script>
+</body>
+</html>
