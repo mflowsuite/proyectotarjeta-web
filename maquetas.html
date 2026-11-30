@@ -274,6 +274,7 @@ table.spec td.num { white-space: nowrap; color: var(--dim); font: 500 .74rem var
 .chip { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; white-space: nowrap; border: 1px solid; }
 .chip.ok { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
 .chip.new { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-line); }
+.escena.ancha .esc-grid { grid-template-columns: minmax(0, 1fr); } .escena.ancha .esc-vis { justify-self: center; max-width: 100%; }
 @media print { .escena { break-inside: avoid; box-shadow: none; } nav, .actions, .hl-pw-wrap, .help, .indice { display: none; } .phone, .compu { box-shadow: none; } }
 </style>
 </head>
@@ -321,7 +322,7 @@ table.spec td.num { white-space: nowrap; color: var(--dim); font: 500 .74rem var
       <li>Cada consulta que se resuelve acá es una charla menos: no gasta OpenAI ni respuestas de Meta.</li>
     </ul></div></div>
   </section>
-  <section class="escena" id="asesor" aria-labelledby="h-asesor">
+  <section class="escena ancha" id="asesor" aria-labelledby="h-asesor">
     <h2 id="h-asesor">4. La charla pasa a su asesora</h2>
     <div class="esc-grid"><div class="esc-vis"><div class='dos'><div class='phone wa'><div class='ph-notch'></div><div class='ph-bar'><span class='ph-av'>T</span><div><b>Tarjeta Social</b><small>en línea</small></div></div><div class='ph-body'><div class='wa-out'>Hablar con mi asesor<span class='wa-t'>11:40 ✓✓</span></div><div class='wa-out'>perdí la tarjeta, qué hago?<span class='wa-t'>11:40 ✓✓</span></div><div class='wa-in'>Le aviso a <b>Laura</b>, tu asesora. Te va a escribir por acá en el horario de atención: lunes a viernes de 9 a 17.<span class='wa-t'>11:40</span></div><div class='wa-in asesor'><span class='quien'>Laura · asesora</span>Hola Ana, soy Laura. No te preocupes, ya la doy de baja para que nadie la use. ¿Me confirmás tu DNI?<span class='wa-t'>11:52</span></div></div></div><div class='phone wa'><div class='ph-notch'></div><div class='ph-bar'><span class='ph-av'>R</span><div><b>Respondelo</b><small>avisos</small></div></div><div class='ph-body'><div class='wa-dia'>HOY</div><div class='wa-in plantilla'><div class='wa-h'>Consulta nueva</div><div>Hola <b>Laura</b>, <b>Ana P.</b> te escribió y necesita tu ayuda. Entrá a Respondelo para contestarle desde el número de la tarjeta.</div><div class='wa-foot'>Aviso automático de Respondelo</div><span class='wa-t'>11:40</span></div><div class='wa-btns'><div class='wa-btn'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5'/></svg>Abrir conversación</div></div></div></div></div></div><div class="esc-txt"><p><b>Izquierda:</b> lo que ve la persona. Siempre habla con el mismo número; la asesora le contesta desde el panel y el asistente se calla.<br>
     <b>Derecha:</b> el aviso que le llega a la asesora a su WhatsApp. Lleva solo el nombre y el link, <b>nunca el saldo</b>.</p>
@@ -330,7 +331,7 @@ table.spec td.num { white-space: nowrap; color: var(--dim); font: 500 .74rem var
     <ul class='reglas'><li>Si la asesora le escribió al número en las últimas 24 h, el aviso puede ir como mensaje común, sin plantilla.</li>
     <li>Alternativas gratis: la notificación del panel en el celular o Telegram.</li></ul></div></div>
   </section>
-  <section class="escena" id="panel" aria-labelledby="h-panel">
+  <section class="escena ancha" id="panel" aria-labelledby="h-panel">
     <h2 id="h-panel">5. El panel de la asesora</h2>
     <div class="esc-grid"><div class="esc-vis"><div class='compu'><div class='pn'>
   <div class='pn-side'><div class='pn-tit'>Bandeja</div>
