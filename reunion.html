@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Cómo funcionaría Respondelo</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
 <style>
 /* Layout: documento de una columna para leer en la reunión, con un recorrido del mensaje arriba y las preguntas con notas al final. Modo día, misma paleta que la calculadora. */
@@ -75,6 +77,12 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
 /* Preguntas */
 .q { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .q:last-child { border-bottom: 0; }
+.qgrupo { margin-top: 18px; font: 600 .72rem var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--green); }
+.nota.libre { min-height: 4.5em; margin-top: 8px; font-size: .9rem; background: var(--card2); border-radius: 8px; padding: 10px 12px; outline: none; white-space: pre-wrap; }
+.nota.libre:empty::before { content: attr(data-ph); color: var(--dim); }
+.nota.libre:focus { box-shadow: 0 0 0 2px var(--green-line); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line2); }
+.btn.ghost:hover { border-color: var(--green); color: var(--green); }
 .q input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
 .q label { font-weight: 500; cursor: pointer; }
 .q .nota { grid-column: 2; min-height: 1.6em; font-size: .86rem; color: var(--text); background: var(--card2); border-radius: 6px; padding: 6px 10px; outline: none; }
@@ -104,7 +112,7 @@ th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: 
   nav, .actions, .hl-pw-wrap, .help { display: none; }
   .card { box-shadow: none; break-inside: avoid; }
   section { margin-top: 16px; }
-  .q .nota:empty { display: none; }
+  .q .nota:empty, .nota.libre:empty { display: none; }
   .flow { grid-template-columns: repeat(4, 1fr); }
 }
 
@@ -241,9 +249,13 @@ button.help { background: transparent; padding: 0; }
     <h2 id="h-preg">Preguntas para el cliente</h2>
     <p class="hint">Marcá las que ya se respondieron y anotá la respuesta. Las notas quedan guardadas en este navegador y salen en el PDF.</p>
     <div id="preguntas"></div>
+    <div class="qgrupo">Notas generales</div>
+    <div class="nota libre" id="notasGen" contenteditable="true" data-ph="Lo que surja en la reunión y no entre en ninguna pregunta…" aria-label="Notas generales"></div>
     <div class="actions">
       <button class="btn" id="pdf" type="button">Exportar PDF</button>
-      <span class="hint">En la ventana de imprimir, elegí «Guardar como PDF».</span>
+      <button class="btn ghost" id="md" type="button">Descargar .md</button>
+      <button class="btn ghost" id="copiar" type="button">Copiar todo</button>
+      <span class="hint" id="aviso" role="status">El .md y el texto copiado traen las preguntas, las respuestas, las notas y los escenarios guardados en la calculadora.</span>
     </div>
   </section>
 
@@ -283,31 +295,107 @@ button.help { background: transparent; padding: 0; }
 </div>
 
 <script>
-const PREGUNTAS = [
-  '¿De qué sistema salen los saldos y cada cuánto se actualizan?',
-  '¿Con qué se identifica a cada persona: DNI, número de tarjeta o celular? ¿Todas tienen un celular registrado?',
-  '¿Cuántos asesores son? ¿Trabajan desde la compu, desde el celular o desde los dos?',
-  '¿Qué puede contestar el asistente y qué tiene que pasar siempre por el asesor?',
-  '¿Quién aprueba el envío de cada mes?',
-  '¿Ya tienen un número de WhatsApp para esto, o hay que sacar uno nuevo?',
+// Cada pregunta tiene un id fijo: las notas se guardan por id, así agregar o reordenar preguntas no las mezcla.
+const GRUPOS = [
+  ['Saldos y datos', [
+    ['sistema', '¿De qué sistema salen los saldos y cada cuánto se actualizan?'],
+    ['ident', '¿Con qué se identifica a cada persona: DNI, número de tarjeta o celular? ¿Todas tienen un celular registrado?'],
+    ['vence', '¿El saldo vence todo junto a fin de mes, o cada tarjeta tiene su propia fecha?'],
+    ['consultas', 'Además del saldo, ¿qué más preguntan las personas? (movimientos, comercios adheridos, cómo se recarga, qué pasa si la pierden)'],
+    ['legal', '¿Quién es el responsable de estos datos? ¿Hay algún convenio, organismo o requisito de privacidad que cumplir?'],
+  ]],
+  ['Asesores', [
+    ['asesores', '¿Cuántos asesores son? ¿Trabajan desde la compu, desde el celular o desde los dos?'],
+    ['carga', '¿Cuántas personas tiene a cargo cada asesor, más o menos?'],
+    ['horario', '¿En qué horario atienden los asesores? ¿Qué pasa si alguien escribe fuera de horario?'],
+    ['limites', '¿Qué puede contestar el asistente y qué tiene que pasar siempre por el asesor?'],
+    ['delicado', '¿Hay temas que el asistente nunca debe tocar? (reclamos, situaciones personales o sociales delicadas)'],
+  ]],
+  ['Avisos de saldo', [
+    ['aprueba', '¿Quién aprueba el envío de cada mes?'],
+    ['cuando', '¿Qué día del mes conviene avisar? ¿Un solo aviso o también un recordatorio unos días antes del vencimiento?'],
+    ['optin', '¿Las personas aceptaron recibir mensajes por WhatsApp? ¿Dónde quedó registrado?'],
+  ]],
+  ['WhatsApp', [
+    ['numero', '¿Ya tienen un número de WhatsApp para esto, o hay que sacar uno nuevo?'],
+    ['app', 'Si ya existe, ¿hoy alguien lo usa desde la app del celular? ¿Tiene muchas charlas guardadas?'],
+    ['meta', '¿Tienen cuenta de empresa en Meta (Facebook)? ¿Quién es el administrador? ¿Está verificada?'],
+    ['volumen', '¿Cuántas personas escriben hoy por mes, más o menos?'],
+  ]],
+  ['Comercial', [
+    ['paga', '¿Quién paga el servicio y cómo se factura (pesos o dólares, con o sin IVA)?'],
+    ['plazo', '¿Para cuándo lo necesitan funcionando?'],
+    ['piloto', '¿Se puede arrancar con una prueba chica, con una parte de las personas o de los asesores?'],
+  ]],
 ];
+// Las notas de la primera versión se guardaron por número de pregunta.
+const VIEJAS = ['sistema', 'ident', 'asesores', 'limites', 'aprueba', 'numero'];
 const KEY = 'reunion-proyectotarjeta';
 let D = {};
 try { D = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+VIEJAS.forEach((id, i) => { if (D[i] && !D[id]) D[id] = D[i]; delete D[i]; });
 const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
 const cont = document.getElementById('preguntas');
-PREGUNTAS.forEach((txt, i) => {
-  const d = D[i] || {};
-  const q = document.createElement('div'); q.className = 'q';
-  q.innerHTML = `<input type="checkbox" id="q${i}"><label for="q${i}"></label><div class="nota" contenteditable="true" data-ph="Anotar la respuesta…" aria-label="Respuesta a la pregunta ${i + 1}"></div>`;
-  q.querySelector('label').textContent = txt;
-  const cb = q.querySelector('input'), nota = q.querySelector('.nota');
-  cb.checked = !!d.ok; nota.textContent = d.nota || '';
-  cb.addEventListener('change', () => { D[i] = { ...D[i], ok: cb.checked }; guardar(); });
-  nota.addEventListener('input', () => { D[i] = { ...D[i], nota: nota.innerText.trim() }; guardar(); });
-  cont.appendChild(q);
+GRUPOS.forEach(([titulo, preguntas]) => {
+  const g = document.createElement('div'); g.className = 'qgrupo'; g.textContent = titulo; cont.appendChild(g);
+  preguntas.forEach(([id, txt]) => {
+    const d = D[id] || {};
+    const q = document.createElement('div'); q.className = 'q';
+    q.innerHTML = `<input type="checkbox" id="q-${id}"><label for="q-${id}"></label><div class="nota" contenteditable="true" data-ph="Anotar la respuesta…"></div>`;
+    q.querySelector('label').textContent = txt;
+    const cb = q.querySelector('input'), nota = q.querySelector('.nota');
+    nota.setAttribute('aria-label', 'Respuesta: ' + txt);
+    cb.checked = !!d.ok; nota.textContent = d.nota || '';
+    cb.addEventListener('change', () => { D[id] = { ...D[id], ok: cb.checked }; guardar(); });
+    nota.addEventListener('input', () => { D[id] = { ...D[id], nota: nota.innerText.trim() }; guardar(); });
+    cont.appendChild(q);
+  });
 });
+const gen = document.getElementById('notasGen');
+gen.textContent = D._general || '';
+gen.addEventListener('input', () => { D._general = gen.innerText.trim(); guardar(); });
+guardar();
 document.getElementById('pdf').addEventListener('click', () => window.print());
+
+// Exportar en Markdown: para leerlo después (o pasárselo a Claude) sin perder nada.
+function comoMarkdown() {
+  const hoy = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const L = ['# Proyecto tarjeta · notas de la reunión', '', '_Exportado el ' + hoy + ' desde proyectotarjeta.mflowsuite.com_', ''];
+  GRUPOS.forEach(([titulo, preguntas]) => {
+    L.push('## ' + titulo, '');
+    preguntas.forEach(([id, txt]) => {
+      const d = D[id] || {};
+      L.push('- [' + (d.ok ? 'x' : ' ') + '] **' + txt + '**');
+      L.push('  ' + (d.nota ? d.nota.replace(/\n/g, '\n  ') : '_Sin respuesta todavía._'));
+    });
+    L.push('');
+  });
+  L.push('## Notas generales', '', D._general || '_Sin notas._', '');
+  let esc = [], cli = '';
+  try { esc = JSON.parse(localStorage.getItem('escenarios-respondelo') || '[]'); cli = localStorage.getItem('cliente-respondelo') || ''; } catch (e) {}
+  L.push('## Escenarios guardados en la calculadora', '');
+  if (cli) L.push('Cliente: ' + cli, '');
+  if (!esc.length) L.push('_No hay escenarios guardados en este navegador._');
+  else {
+    L.push('| Escenario | Servidor | Avisos/mes | Charlas/mes | Precio al cliente (US$/mes) |', '|---|---|---:|---:|---:|');
+    esc.forEach(e => { const s = e.s || {};
+      L.push(`| ${e.nombre} | ${s.hPlan || ''} ${s.hPeriodo || ''} | ${(s.avisos || 0) * (s.envios || 0)} | ${s.charlas || 0} | ${s.precio || ''} |`); });
+  }
+  L.push('');
+  return L.join('\n');
+}
+const aviso = t => { const a = document.getElementById('aviso'); const antes = a.dataset.base || (a.dataset.base = a.textContent); a.textContent = t; setTimeout(() => { a.textContent = antes; }, 3000); };
+document.getElementById('md').addEventListener('click', () => {
+  const blob = new Blob([comoMarkdown()], { type: 'text/markdown;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'proyecto-tarjeta-reunion-' + new Date().toISOString().slice(0, 10) + '.md';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  aviso('Listo: quedó en la carpeta de Descargas.');
+});
+document.getElementById('copiar').addEventListener('click', () => {
+  navigator.clipboard.writeText(comoMarkdown()).then(() => aviso('Copiado. Pegalo donde quieras.'),
+    () => aviso('No se pudo copiar. Usá «Descargar .md».'));
+});
 
 setTimeout(function() {
   var BRAND='MflowSuite', LS=28, HD=290, FHD=680, SQD=480, LSQ=500, ID=650, THR=0.2;
