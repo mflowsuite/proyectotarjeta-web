@@ -197,6 +197,7 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
         <tr><td>Panel con bandeja de conversaciones</td><td><span class="chip ok">Ya existe</span></td><td>El equipo ve y contesta lo mismo que ve el asistente.</td></tr>
         <tr><td>Envíos masivos con plantilla<button type="button" class="help nohint" popovertarget="popPlantilla" aria-label="Qué es cada tipo de plantilla, con ejemplos">?</button></td><td><span class="chip ok">Ya existe</span></td><td>Cada persona recibe su nombre y su monto. Quien no quiere más avisos queda dado de baja.</td></tr>
         <tr><td>Seguir usando la app de WhatsApp en el celular<span class="help l" tabindex="0" role="img" aria-label="Se llama coexistencia: el mismo número funciona a la vez en Respondelo y en la app WhatsApp Business del celular." data-tip="Se llama coexistencia: el mismo número funciona a la vez en Respondelo y en la app WhatsApp Business del celular.">?</span></td><td><span class="chip ok">Ya existe</span></td><td>Coexistencia: si alguien contesta desde la app, el asistente se calla.</td></tr>
+        <tr><td>Reacción al «gracias»<span class="help l" tabindex="0" role="img" aria-label="Se prende por cliente. Una sola vez por charla y nunca sobre una pregunta." data-tip="Se prende por cliente. Una sola vez por charla y nunca sobre una pregunta.">?</span></td><td><span class="chip ok">Ya existe</span></td><td>El asistente le pone un ❤️ al mensaje en vez de escribir otra frase. No gasta OpenAI.</td></tr>
         <tr><td>Saldos de cada tarjeta</td><td><span class="chip new">A construir</span></td><td>Una base aparte que se actualiza cada mes y se ve en la ficha de cada persona.</td></tr>
         <tr><td>Aviso automático de saldo por vencer</td><td><span class="chip new">A construir</span></td><td>Se arma solo un día fijo del mes y queda listo para que alguien lo apruebe.</td></tr>
         <tr><td>Asesor asignado a cada persona</td><td><span class="chip new">A construir</span></td><td>Derivación a ese asesor, aviso solo para él y bandeja con solo sus personas.</td></tr>
@@ -219,7 +220,7 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
 
   <section class="card" aria-labelledby="h-aviso">
     <h2 id="h-aviso">El aviso de fin de mes</h2>
-    <p>Un día fijo, por ejemplo el 20, el sistema arma el envío con quienes tienen saldo que vence a fin de mes, cada uno con su monto y la fecha. Queda <b>listo para aprobar</b><span class="help l" tabindex="0" role="img" aria-label="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar." data-tip="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar.">?</span>: una persona lo revisa y lo envía. Si la persona contesta, responde el asistente.</p>
+    <p>Un día fijo, por ejemplo el 20, el sistema arma el envío con quienes tienen saldo que vence a fin de mes, cada uno con su monto y la fecha. Queda <b>listo para aprobar</b><span class="help l" tabindex="0" role="img" aria-label="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar." data-tip="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar.">?</span>: una persona lo revisa y lo envía. Si la persona contesta, responde el asistente. Si solo dice «gracias», no le escribe otra frase: le pone un ❤️ al mensaje, como haría una persona, y la charla no queda pendiente.</p>
     <p>Un número de WhatsApp nuevo arranca pudiendo escribirles a unas <b>250 personas distintas por día</b><span class="help l" tabindex="0" role="img" aria-label="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes." data-tip="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes.">?</span>. Los primeros meses, 2.250 avisos llevan unos 9 días; por eso conviene empezar el 20 y no el 28. Con buen uso, Meta sube ese límite.</p>
   </section>
 
@@ -248,7 +249,8 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
         <span class="tag">Recomendada</span>
         <h3>Avisarle al asesor y que conteste desde el panel</h3>
         <ul>
-          <li>La persona sigue hablando con el número del negocio.</li>
+          <li>La persona sigue hablando con el número del negocio. La asesora escribe desde el panel y el mensaje sale <b>desde ese número oficial</b>, nunca desde su celular.</li>
+          <li>WhatsApp no muestra quién escribe: todo aparece como de la empresa. Por eso la asesora se presenta («Hola Ana, soy Laura, tu asesora»). En el panel sí queda registrado quién contestó.</li>
           <li>Cada asesor ve solo a sus personas. Quien no tiene asesor va a una persona de guardia<span class="help l" tabindex="0" role="img" aria-label="Alguien del equipo que recibe las charlas de quienes no tienen asesor asignado." data-tip="Alguien del equipo que recibe las charlas de quienes no tienen asesor asignado.">?</span>.</li>
           <li>El aviso lleva solo el nombre y el link, nunca el saldo.</li>
         </ul>
