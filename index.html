@@ -28,7 +28,7 @@ button.help { background: transparent; padding: 0; }
 <title>Costo mensual Respondelo</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
 <style>
 /* Layout: columna de conceptos editables a la izquierda, resumen fijo a la derecha (apilado en el celular). Modo día, pedido por Martín: tema claro único, a propósito. */
 :root {
@@ -46,7 +46,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 .wrap { max-width: 1120px; margin: 0 auto; padding-block: 32px 24px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 header h1 { font-family: var(--mono); font-size: 1.6rem; font-weight: 600; margin: 0; text-wrap: balance; }
-header h1 span { color: var(--green); }
+header h1 > span:not(.marca) { color: var(--green); }
 header p { color: var(--muted); margin: 6px 0 0; max-width: 64ch; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; margin-top: 28px; align-items: start; }
 @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
@@ -174,7 +174,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
   body { background: #fff; }
   .wrap { display: none; }
   .print-only { display: block; color: #0F172A; font-family: var(--sans); }
-  .pr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #15803D; padding-bottom: 12px; }
+  .pr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 2px solid #2563EB; padding-bottom: 12px; }
   .pr-head h1 { font-family: var(--mono); font-size: 20pt; margin: 0; }
   .pr-head .meta { text-align: right; font-size: 9.5pt; color: #475569; }
   .pr-brand { display: flex; align-items: center; gap: 8px; font-size: 9pt; color: #475569; margin-top: 4px; }
@@ -183,7 +183,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
   .pr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(48mm, 1fr)); gap: 10px; }
   .pr-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 14px; break-inside: avoid; }
   .pr-card h2 { font-family: var(--mono); font-size: 12pt; margin: 0 0 6px; }
-  .pr-price { font-family: var(--mono); font-size: 20pt; font-weight: 700; color: #15803D; }
+  .pr-price { font-family: 'Manrope', system-ui, sans-serif; font-size: 20pt; font-weight: 800; color: #2563EB; }
   .pr-price small { font-size: 9pt; color: #475569; font-weight: 500; }
   .pr-card ul { margin: 10px 0 0; padding-left: 16px; font-size: 9.5pt; color: #334155; }
   .pr-card li { margin: 3px 0; }
@@ -193,14 +193,33 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
   .pr-table th:first-child, .pr-table td:first-child { text-align: left; }
   .pr-table th { color: #475569; text-transform: uppercase; font-size: 7.5pt; letter-spacing: .04em; }
 }
+
+/* Marca Respondelo (docs/marca-respondelo.md): Manrope 800 apretada, todo en minúscula, la última «o» en coral.
+   Acento azul de respondelo.app; el coral es UN solo detalle. */
+:root { --bg: #F7F8FB; --green: #2563EB; --green-bg: #EEF3FF; --green-line: rgba(37,99,235,.40); --coral: #FF5C28; }
+.marca { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; color: #0F172A; }
+.marca .o { color: var(--coral); }
+.r-logo { display: inline-flex; align-items: center; gap: 10px; }
+.r-logo .r-ico { width: 30px; height: 30px; flex: none; }
+.r-logo .marca { font-size: 18px; }
+.r-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.r-top .tag { font-size: .8rem; color: var(--dim); }
+h1, h2, h3 { font-family: "Manrope", system-ui, sans-serif !important; letter-spacing: -0.02em; }
+h1 { font-weight: 800 !important; }
+h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
+.big { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+@keyframes escribe-punto { 0%, 6% { transform: translateY(0); } 9% { transform: translateY(-1.8px); } 13%, 100% { transform: translateY(0); } }
+.escribe-punto { animation: escribe-punto 8s ease-in-out infinite; transform-box: fill-box; }
+.escribe-punto.d2 { animation-delay: .14s; } .escribe-punto.d3 { animation-delay: .28s; }
+@media (prefers-reduced-motion: reduce) { .escribe-punto { animation: none; } }
 </style>
 
 </head>
 <body>
 <div class="wrap">
   <header>
-    <p style="margin:0 0 10px;font-size:.85rem"><a href="reunion.html" style="color:var(--green);font-weight:600;text-decoration:none">Ver cómo funcionaría Respondelo para este cliente →</a></p>
-    <h1>Costo mensual <span>Respondelo</span></h1>
+    <div class="r-top"><span class="r-logo"><svg class="r-ico" viewBox="0 0 24 24" role="img" aria-label="respondelo" overflow="visible"><path d="M6.5 4H17.5A4 4 0 0 1 21.5 8V13A4 4 0 0 1 17.5 17H11L6.5 20.6V17A4 4 0 0 1 2.5 13V8A4 4 0 0 1 6.5 4Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/><circle class="escribe-punto" cx="8" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d2" cx="12" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d3" cx="16" cy="10.5" r="1.55" fill="#FF5C28"/></svg><span class="marca">respondel<span class="o">o</span></span></span><a href="reunion.html" style="color:var(--green);font-weight:600;text-decoration:none;font-size:.85rem">Ver cómo funcionaría para este cliente →</a></div>
+    <h1>Costo mensual <span class="marca">respondel<span class="o">o</span></span></h1>
     <p>Elegí planes y cantidades. Cada concepto se muestra en dólares finales, con IVA y un colchón arriba para no quedarte corto.</p>
   </header>
 
@@ -560,7 +579,7 @@ function lista() { return ESC.length ? ESC : [{ nombre: 'Propuesta', s: structur
 function cabecera(titulo) {
   const cli = $('cliente').value.trim();
   const fecha = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric' });
-  return `<div class="pr-head"><div><h1>${titulo}</h1><div class="pr-brand"><img src="${$('hl-pw-logo').src}" alt="">Respondelo · MflowSuite</div></div>` +
+  return `<div class="pr-head"><div><h1>${titulo}</h1><div class="pr-brand"><span class="r-logo"><svg class="r-ico" viewBox="0 0 24 24" role="img" aria-label="respondelo" overflow="visible"><path d="M6.5 4H17.5A4 4 0 0 1 21.5 8V13A4 4 0 0 1 17.5 17H11L6.5 20.6V17A4 4 0 0 1 2.5 13V8A4 4 0 0 1 6.5 4Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/><circle class="escribe-punto" cx="8" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d2" cx="12" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d3" cx="16" cy="10.5" r="1.55" fill="#FF5C28"/></svg><span class="marca">respondel<span class="o">o</span></span></span><span>· un producto de MflowSuite</span></div></div>` +
     `<div class="meta">${cli ? 'Para: <b>' + esc(cli) + '</b><br>' : ''}${fecha}</div></div>`;
 }
 function pdfCliente() {

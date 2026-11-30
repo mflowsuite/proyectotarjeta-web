@@ -8,7 +8,7 @@
 <title>Cómo funcionaría Respondelo</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
 <style>
 /* Layout: documento de una columna para leer en la reunión, con un recorrido del mensaje arriba y las preguntas con notas al final. Modo día, misma paleta que la calculadora. */
 :root {
@@ -31,7 +31,7 @@ nav { display: flex; justify-content: space-between; align-items: center; gap: 1
 nav a { color: var(--green); font-weight: 600; text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 h1 { font-family: var(--mono); font-size: 1.75rem; font-weight: 600; margin: 18px 0 6px; text-wrap: balance; line-height: 1.25; }
-h1 span { color: var(--green); }
+h1 > span:not(.marca) { color: var(--green); }
 .lead { color: var(--muted); margin: 0; max-width: 64ch; }
 h2 { font-family: var(--mono); font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
 section { margin-top: 28px; }
@@ -147,16 +147,35 @@ button.help { background: transparent; padding: 0; }
 .tipo p { font-size: .84rem; color: var(--muted); margin: 6px 0 10px; }
 .burbuja { background: #E7F6E1; color: #0F172A; border-radius: 12px 12px 12px 3px; padding: 10px 12px; font-size: .86rem; line-height: 1.5; box-shadow: 0 1px 1px rgba(15,23,42,.08); }
 .pop-ojo { margin: 14px 0 0; font-size: .82rem; color: var(--muted); background: var(--card2); border-radius: 8px; padding: 10px 12px; }
+
+/* Marca Respondelo (docs/marca-respondelo.md): Manrope 800 apretada, todo en minúscula, la última «o» en coral.
+   Acento azul de respondelo.app; el coral es UN solo detalle. */
+:root { --bg: #F7F8FB; --green: #2563EB; --green-bg: #EEF3FF; --green-line: rgba(37,99,235,.40); --coral: #FF5C28; }
+.marca { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; color: #0F172A; }
+.marca .o { color: var(--coral); }
+.r-logo { display: inline-flex; align-items: center; gap: 10px; }
+.r-logo .r-ico { width: 30px; height: 30px; flex: none; }
+.r-logo .marca { font-size: 18px; }
+.r-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.r-top .tag { font-size: .8rem; color: var(--dim); }
+h1, h2, h3 { font-family: "Manrope", system-ui, sans-serif !important; letter-spacing: -0.02em; }
+h1 { font-weight: 800 !important; }
+h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
+.big { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+@keyframes escribe-punto { 0%, 6% { transform: translateY(0); } 9% { transform: translateY(-1.8px); } 13%, 100% { transform: translateY(0); } }
+.escribe-punto { animation: escribe-punto 8s ease-in-out infinite; transform-box: fill-box; }
+.escribe-punto.d2 { animation-delay: .14s; } .escribe-punto.d3 { animation-delay: .28s; }
+@media (prefers-reduced-motion: reduce) { .escribe-punto { animation: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav>
-    <span class="hint">Proyecto tarjeta · documento interno</span>
-    <a href="./">Ir a la calculadora de costos</a>
+    <span class="r-logo"><svg class="r-ico" viewBox="0 0 24 24" role="img" aria-label="respondelo" overflow="visible"><path d="M6.5 4H17.5A4 4 0 0 1 21.5 8V13A4 4 0 0 1 17.5 17H11L6.5 20.6V17A4 4 0 0 1 2.5 13V8A4 4 0 0 1 6.5 4Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/><circle class="escribe-punto" cx="8" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d2" cx="12" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d3" cx="16" cy="10.5" r="1.55" fill="#FF5C28"/></svg><span class="marca">respondel<span class="o">o</span></span></span>
+    <span class="hint">Proyecto tarjeta · documento interno · <a href="./">Ir a la calculadora de costos</a></span>
   </nav>
 
-  <h1>Cómo funcionaría <span>Respondelo</span></h1>
+  <h1>Cómo funcionaría <span class="marca">respondel<span class="o">o</span></span></h1>
   <p class="lead">Atención por WhatsApp para las personas que tienen la tarjeta: un asistente con IA contesta lo de siempre, avisa el saldo que vence y pasa la charla a su asesor cuando hace falta. Es la misma Respondelo que ya funciona en otros negocios, con dos piezas nuevas para este caso.</p>
 
   <section class="card" aria-labelledby="h-flow">
