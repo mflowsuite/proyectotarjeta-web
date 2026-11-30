@@ -264,6 +264,47 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
     </table></div>
   </section>
 
+  <section class="card" aria-labelledby="h-fuera">
+    <h2 id="h-fuera">Sacar de WhatsApp lo repetitivo</h2>
+    <p>La idea no es sacar a la gente de WhatsApp: es lo que saben usar y, en muchos planes prepagos, no les gasta datos<span class="help l" tabindex="0" role="img" aria-label="Varios planes prepagos traen WhatsApp sin consumir datos; abrir una página web sí consume. Depende del plan de cada persona." data-tip="Varios planes prepagos traen WhatsApp sin consumir datos; abrir una página web sí consume. Depende del plan de cada persona.">?</span>. Lo que conviene es que <b>lo que no necesita a una persona se resuelva sin charla</b>, y que la charla quede para lo que sí la necesita.</p>
+    <div class="opts">
+      <div class="opt rec">
+        <span class="tag">Recomendada</span>
+        <h3>Link personal «Mi tarjeta»</h3>
+        <ul>
+          <li>El aviso trae un botón <b>Ver mi saldo</b> que abre una página liviana con el saldo, el vencimiento y dónde usar la tarjeta.</li>
+          <li>Sin usuario ni contraseña: el link sale solo al WhatsApp registrado de esa persona.</li>
+          <li>La consulta más común («¿cuánto me queda?») deja de ser charla: no gasta OpenAI ni respuestas de Meta.</li>
+          <li>El saldo va también <b>escrito en el aviso</b>, para quien no puede abrir la página.</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3>Botones en vez de escribir</h3>
+        <ul>
+          <li>«Ver mi saldo», «Hablar con mi asesor», «Dónde usar la tarjeta»: se toca, no se escribe.</li>
+          <li>Más fácil para quien lee o escribe con dificultad, y lo de rutina se resuelve sin la IA.</li>
+          <li><b>A construir:</b> hoy Respondelo recibe botones pero no los manda.</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3>Audios bienvenidos</h3>
+        <ul>
+          <li><b>Ya funciona:</b> Respondelo transcribe las notas de voz y el asistente las entiende.</li>
+          <li>Se dice en el primer aviso: «Podés mandarnos un audio».</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3>Llamada telefónica</h3>
+        <ul>
+          <li>Respondelo ya tiene un agente que atiende llamadas. Sirve para quien no lee bien.</li>
+          <li>Cada minuto de llamada se paga: para casos puntuales.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:12px">No recomendamos una app para instalar (no la bajan y ocupa lugar), el chat de la web (gasta datos y no lo encuentran) ni SMS (no es más barato y casi no se leen).</p>
+    <p style="margin-top:8px"><a href="maquetas.html" style="color:var(--green);font-weight:600;text-decoration:none">Ver las maquetas de cómo se vería →</a></p>
+  </section>
+
   <section class="card" aria-labelledby="h-preg">
     <h2 id="h-preg">Preguntas para el cliente</h2>
     <p class="hint">Marcá las que ya se respondieron y anotá la respuesta. Las notas quedan guardadas en este navegador y salen en el PDF.</p>
@@ -340,6 +381,8 @@ const GRUPOS = [
     ['app', 'Si ya existe, ¿hoy alguien lo usa desde la app del celular? ¿Tiene muchas charlas guardadas?'],
     ['meta', '¿Tienen cuenta de empresa en Meta (Facebook)? ¿Quién es el administrador? ¿Está verificada?'],
     ['volumen', '¿Cuántas personas escriben hoy por mes, más o menos?'],
+    ['datos', '¿Las personas suelen tener datos móviles para abrir una página, o la mayoría usa solo WhatsApp? (sirve para decidir si el link «Mi tarjeta» les sirve)'],
+    ['audios', '¿Mandan audios en vez de escribir? ¿Leen bien los mensajes largos?'],
   ]],
   ['Comercial', [
     ['paga', '¿Quién paga el servicio y cómo se factura (pesos o dólares, con o sin IVA)?'],

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>if(location.protocol==='http:'&&location.hostname.endsWith('mflowsuite.com'))location.replace('https:'+location.href.slice(5));</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Maquetas Respondelo tarjeta</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: documento de una columna para leer en la reunión, con un recorrido del mensaje arriba y las preguntas con notas al final. Modo día, misma paleta que la calculadora. */
+:root {
+  --bg: #F4F7FA; --card: #FFFFFF; --card2: #F1F5F9; --line: #E2E8F0; --line2: #CBD5E1;
+  --text: #0F172A; --muted: #475569; --dim: #64748B;
+  --green: #15803D; --green-bg: rgba(22,163,74,.10); --green-line: rgba(22,163,74,.45);
+  --amber: #B45309; --amber-bg: rgba(217,119,6,.10); --amber-line: rgba(217,119,6,.40);
+  --on-green: #FFFFFF; --badge: rgba(15,23,42,.62); --badge-dim: rgba(15,23,42,.4);
+  --mono: 'Fira Code', ui-monospace, Consolas, monospace;
+  --sans: 'Fira Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; line-height: 1.65; }
+img { max-width: 100%; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 24px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .85rem; }
+nav a { color: var(--green); font-weight: 600; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h1 { font-family: var(--mono); font-size: 1.75rem; font-weight: 600; margin: 18px 0 6px; text-wrap: balance; line-height: 1.25; }
+h1 > span:not(.marca) { color: var(--green); }
+.lead { color: var(--muted); margin: 0; max-width: 64ch; }
+h2 { font-family: var(--mono); font-size: 1.05rem; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+section { margin-top: 28px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+p { margin: 0 0 10px; max-width: 68ch; }
+ul { margin: 6px 0 10px; padding-left: 20px; } li { margin: 4px 0; }
+b { font-weight: 600; }
+
+/* Recorrido de un mensaje */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; counter-reset: paso; }
+@media (max-width: 720px) { .flow { grid-template-columns: minmax(0, 1fr); } }
+.step { background: var(--card2); border-radius: 10px; padding: 14px; position: relative; counter-increment: paso; min-width: 0; }
+.step::before { content: counter(paso); font: 700 .75rem var(--mono); color: var(--on-green); background: var(--green);
+  width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; margin-bottom: 8px; }
+.step h3 { font-size: .9rem; margin: 0 0 4px; }
+.step p { font-size: .82rem; color: var(--muted); margin: 0; }
+
+/* Ya existe / a construir */
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 520px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .88rem; }
+th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; white-space: nowrap; border: 1px solid; }
+.chip.ok { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
+.chip.new { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-line); }
+
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.opt { border: 1px solid var(--line2); border-radius: 10px; padding: 14px; min-width: 0; }
+.opt.rec { border-color: var(--green); background: var(--green-bg); }
+.opt h3 { font-size: .92rem; margin: 0 0 6px; }
+.opt .tag { font-size: .7rem; font-weight: 700; color: var(--green); text-transform: uppercase; letter-spacing: .06em; }
+.opt p, .opt li { font-size: .84rem; }
+
+/* Maqueta de la ficha */
+.mock { border: 1px dashed var(--line2); border-radius: 10px; padding: 16px; background: var(--card2); margin-top: 10px; }
+.mock .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.mock label { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); font-weight: 600; margin-bottom: 4px; }
+.mock .sel { background: var(--card); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 12px; font-size: .88rem; display: flex; justify-content: space-between; }
+.mock .sel.nuevo { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-bg); }
+.mock .saldo { margin-top: 12px; font-size: .85rem; color: var(--muted); }
+.mock .saldo b { font-family: var(--mono); color: var(--text); }
+
+/* Preguntas */
+.q { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.q:last-child { border-bottom: 0; }
+.qgrupo { margin-top: 18px; font: 600 .72rem var(--sans); text-transform: uppercase; letter-spacing: .07em; color: var(--green); }
+.nota.libre { min-height: 4.5em; margin-top: 8px; font-size: .9rem; background: var(--card2); border-radius: 8px; padding: 10px 12px; outline: none; white-space: pre-wrap; }
+.nota.libre:empty::before { content: attr(data-ph); color: var(--dim); }
+.nota.libre:focus { box-shadow: 0 0 0 2px var(--green-line); }
+.btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--line2); }
+.btn.ghost:hover { border-color: var(--green); color: var(--green); }
+.q input { margin-top: 5px; width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+.q label { font-weight: 500; cursor: pointer; }
+.q .nota { grid-column: 2; min-height: 1.6em; font-size: .86rem; color: var(--text); background: var(--card2); border-radius: 6px; padding: 6px 10px; outline: none; }
+.q .nota:empty::before { content: attr(data-ph); color: var(--dim); }
+.q .nota:focus { box-shadow: 0 0 0 2px var(--green-line); }
+
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+.btn { background: var(--green); color: var(--on-green); border: 0; border-radius: 8px; padding: 10px 18px; font: 700 .88rem var(--sans); cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
+.btn:hover { opacity: .88; transform: translateY(-1px); }
+.btn:focus-visible, .q input:focus-visible, nav a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.hint { color: var(--dim); font-size: .78rem; }
+
+/* Powered by MflowSuite */
+#hl-pw-scene { position: relative; display: inline-block; margin-top: .75rem; }
+#hl-pw-row { display: inline-flex; align-items: center; font-family: var(--sans); font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--badge); }
+.hl-pw-by { color: var(--badge-dim); }
+#hl-pw-slot { display: inline-block; width: 28px; height: 28px; margin: 0 5px; vertical-align: middle; flex-shrink: 0; }
+#hl-pw-logo { position: absolute; top: 0; left: 0; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; pointer-events: none; }
+#hl-pw-chars .pw-ch { display: inline-block; }
+#hl-pw-logo.pw-glow { filter: drop-shadow(0 0 6px rgba(59,130,246,.9)); }
+.hl-pw-wrap { text-align: center; padding: 24px 0 4px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@page { size: A4; margin: 14mm; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; }
+  nav, .actions, .hl-pw-wrap, .help { display: none; }
+  .card { box-shadow: none; break-inside: avoid; }
+  section { margin-top: 16px; }
+  .q .nota:empty, .nota.libre:empty { display: none; }
+  .flow { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* Ayuda (?): la explicación aparece al pasar el mouse o al tocarla. Oculta con display:none para no agrandar la página. */
+.help { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line2); color: var(--dim); background: transparent; padding: 0;
+  font: 700 10px/1 var(--sans); cursor: help; position: relative; margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; flex: none; }
+.help:hover, .help:focus { border-color: var(--green); color: var(--green); outline: none; }
+.help::after { content: attr(data-tip); display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(250px, 70vw); background: var(--text); color: var(--card); font: 400 12px/1.45 var(--sans);
+  padding: 8px 10px; border-radius: 8px; z-index: 30; white-space: normal; text-align: left; box-shadow: 0 10px 15px rgba(15,23,42,.15); }
+.help:hover::after, .help:focus::after { display: block; }
+.help.r::after { left: auto; right: -6px; transform: none; }
+.help.l::after { left: -6px; transform: none; }
+.help.nohint { cursor: pointer; } .help.nohint::after { content: none; }
+.lblrow { display: flex; align-items: center; min-height: 18px; }
+
+/* Ventana de los tipos de plantilla */
+button.help { background: transparent; padding: 0; }
+.help.nohint { cursor: pointer; } .help.nohint::after { content: none; }
+.pop { border: 1px solid var(--line); border-radius: 14px; padding: 20px; width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  background: var(--card); color: var(--text); box-shadow: 0 20px 25px rgba(15,23,42,.2); font-family: var(--sans); }
+.pop::backdrop { background: rgba(15,23,42,.35); }
+.pop-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.pop h3 { font: 600 1rem var(--mono); margin: 0; }
+.pop-x { border: 0; background: var(--card2); color: var(--text); width: 30px; height: 30px; border-radius: 50%; font-size: 18px; line-height: 1; cursor: pointer; }
+.pop-x:hover { background: var(--line); } .pop-x:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.pop-intro { color: var(--muted); font-size: .88rem; margin: 8px 0 14px; }
+.tipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.tipo { border: 1px solid var(--line2); border-radius: 10px; padding: 14px; min-width: 0; }
+.tipo-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.tipo-h b { font-size: .95rem; } .tipo-h span { font: 600 .78rem var(--mono); color: var(--green); white-space: nowrap; }
+.tipo p { font-size: .84rem; color: var(--muted); margin: 6px 0 10px; }
+.burbuja { background: #E7F6E1; color: #0F172A; border-radius: 12px 12px 12px 3px; padding: 10px 12px; font-size: .86rem; line-height: 1.5; box-shadow: 0 1px 1px rgba(15,23,42,.08); }
+.pop-ojo { margin: 14px 0 0; font-size: .82rem; color: var(--muted); background: var(--card2); border-radius: 8px; padding: 10px 12px; }
+
+/* Marca Respondelo (docs/marca-respondelo.md): Manrope 800 apretada, todo en minúscula, la última «o» en coral.
+   Acento azul de respondelo.app; el coral es UN solo detalle. */
+:root { --bg: #F7F8FB; --green: #2563EB; --green-bg: #EEF3FF; --green-line: rgba(37,99,235,.40); --coral: #FF5C28; }
+.marca { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; color: #0F172A; }
+.marca .o { color: var(--coral); }
+.r-logo { display: inline-flex; align-items: center; gap: 10px; }
+.r-logo .r-ico { width: 30px; height: 30px; flex: none; }
+.r-logo .marca { font-size: 18px; }
+.r-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.r-top .tag { font-size: .8rem; color: var(--dim); }
+h1, h2, h3 { font-family: "Manrope", system-ui, sans-serif !important; letter-spacing: -0.02em; }
+h1 { font-weight: 800 !important; }
+h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
+.big { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+@keyframes escribe-punto { 0%, 6% { transform: translateY(0); } 9% { transform: translateY(-1.8px); } 13%, 100% { transform: translateY(0); } }
+.escribe-punto { animation: escribe-punto 8s ease-in-out infinite; transform-box: fill-box; }
+.escribe-punto.d2 { animation-delay: .14s; } .escribe-punto.d3 { animation-delay: .28s; }
+@media (prefers-reduced-motion: reduce) { .escribe-punto { animation: none; } }
+/* Ayuda (?): la explicación aparece al pasar el mouse o al tocarla. Oculta con display:none para no agrandar la página. */
+.help { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line2); color: var(--dim); background: transparent; padding: 0;
+  font: 700 10px/1 var(--sans); cursor: help; position: relative; margin-left: 6px; vertical-align: middle; text-transform: none; letter-spacing: 0; flex: none; }
+.help:hover, .help:focus { border-color: var(--green); color: var(--green); outline: none; }
+.help::after { content: attr(data-tip); display: none; position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(250px, 70vw); background: var(--text); color: var(--card); font: 400 12px/1.45 var(--sans);
+  padding: 8px 10px; border-radius: 8px; z-index: 30; white-space: normal; text-align: left; box-shadow: 0 10px 15px rgba(15,23,42,.15); }
+.help:hover::after, .help:focus::after { display: block; }
+.help.r::after { left: auto; right: -6px; transform: none; }
+.help.l::after { left: -6px; transform: none; }
+.help.nohint { cursor: pointer; } .help.nohint::after { content: none; }
+.lblrow { display: flex; align-items: center; min-height: 18px; }
+/* Marca Respondelo (docs/marca-respondelo.md): Manrope 800 apretada, todo en minúscula, la última «o» en coral.
+   Acento azul de respondelo.app; el coral es UN solo detalle. */
+:root { --bg: #F7F8FB; --green: #2563EB; --green-bg: #EEF3FF; --green-line: rgba(37,99,235,.40); --coral: #FF5C28; }
+.marca { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; color: #0F172A; }
+.marca .o { color: var(--coral); }
+.r-logo { display: inline-flex; align-items: center; gap: 10px; }
+.r-logo .r-ico { width: 30px; height: 30px; flex: none; }
+.r-logo .marca { font-size: 18px; }
+.r-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.r-top .tag { font-size: .8rem; color: var(--dim); }
+h1, h2, h3 { font-family: "Manrope", system-ui, sans-serif !important; letter-spacing: -0.02em; }
+h1 { font-weight: 800 !important; }
+h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
+.big { font-family: "Manrope", system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; }
+@keyframes escribe-punto { 0%, 6% { transform: translateY(0); } 9% { transform: translateY(-1.8px); } 13%, 100% { transform: translateY(0); } }
+.escribe-punto { animation: escribe-punto 8s ease-in-out infinite; transform-box: fill-box; }
+.escribe-punto.d2 { animation-delay: .14s; } .escribe-punto.d3 { animation-delay: .28s; }
+@media (prefers-reduced-motion: reduce) { .escribe-punto { animation: none; } }
+
+/* Maquetas: teléfono con WhatsApp (colores de respondelo.app) y la explicación al lado. */
+:root { --wa: #075E54; --wa-bg: #EFE7DD; --wa-yo: #D9FDD3; --wa-link: #027EB5; }
+.escena { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+.escena h2 { font-size: 1.15rem; margin: 0 0 14px; }
+.esc-grid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .esc-grid { grid-template-columns: minmax(0, 1fr); } .esc-vis { justify-self: center; max-width: 100%; } }
+.esc-txt p { margin: 0 0 10px; }
+.esc-txt h4 { font: 700 .9rem "Manrope", system-ui, sans-serif; margin: 16px 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.meta-nota { background: var(--green-bg); border: 1px solid var(--green-line); border-radius: 8px; padding: 10px 12px; font-size: .86rem; }
+.reglas { font-size: .86rem; color: var(--muted); padding-left: 18px; } .reglas li { margin: 4px 0; }
+table.spec { min-width: 0; width: 100%; } table.spec td { font-size: .8rem; } table.spec code { font: 500 .78rem var(--mono); white-space: pre-wrap; word-break: break-word; }
+table.spec td.num { white-space: nowrap; color: var(--dim); font: 500 .74rem var(--mono); text-align: right; }
+
+.phone { width: 300px; max-width: 100%; border: 10px solid #111827; border-radius: 36px; overflow: hidden; background: var(--wa-bg); position: relative; box-shadow: 0 20px 25px rgba(15,23,42,.15); }
+.phone.web { background: #F7F8FB; }
+.ph-notch { height: 18px; background: #111827; width: 110px; margin: -1px auto 0; border-radius: 0 0 12px 12px; position: absolute; left: 0; right: 0; z-index: 2; }
+.ph-bar { background: var(--wa); color: #fff; display: flex; gap: 10px; align-items: center; padding: 26px 12px 10px; }
+.ph-bar b { display: block; font-size: .9rem; } .ph-bar small { font-size: .7rem; opacity: .8; }
+.ph-av { width: 32px; height: 32px; border-radius: 50%; background: #E2E8F0; color: var(--wa); display: grid; place-items: center; font-weight: 700; }
+.ph-url { padding: 28px 12px 8px; background: #fff; font-size: .72rem; color: var(--dim); border-bottom: 1px solid var(--line); text-align: center; }
+.ph-body { padding: 10px 8px 14px; display: flex; flex-direction: column; gap: 6px; min-height: 420px; font-size: .82rem; line-height: 1.4; color: #111B21; }
+.phone.web .ph-body { padding: 0; }
+.wa-dia { align-self: center; background: #fff; color: #54656F; font-size: .66rem; padding: 3px 8px; border-radius: 6px; }
+.wa-in, .wa-out { max-width: 86%; padding: 6px 8px 16px; border-radius: 8px; position: relative; box-shadow: 0 1px .5px rgba(11,20,26,.13); }
+.wa-in { background: #fff; align-self: flex-start; border-top-left-radius: 0; }
+.wa-out { background: var(--wa-yo); align-self: flex-end; border-top-right-radius: 0; }
+.wa-t { position: absolute; right: 7px; bottom: 3px; font-size: .62rem; color: #667781; }
+.wa-h { font-weight: 700; margin-bottom: 3px; } .wa-foot { color: #667781; font-size: .72rem; margin-top: 4px; }
+.wa-in.plantilla { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.wa-btns { align-self: flex-start; width: 86%; display: flex; flex-direction: column; gap: 2px; margin-top: -4px; }
+.wa-btn { background: #fff; color: var(--wa-link); text-align: center; font-weight: 600; font-size: .8rem; padding: 8px; border-top: 1px solid #E9EDEF; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.wa-btn:first-child { border-top: 0; } .wa-btn:last-child { border-radius: 0 0 8px 8px; }
+.wa-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wa-out.audio { display: flex; align-items: center; gap: 8px; min-width: 190px; }
+.play { color: #54656F; } .onda { flex: 1; height: 14px; background: repeating-linear-gradient(90deg, #8696A0 0 2px, transparent 2px 5px); border-radius: 2px; opacity: .7; }
+.dur { font-size: .66rem; color: #667781; margin-right: 34px; }
+.wa-trans { align-self: center; font-size: .66rem; color: #54656F; background: rgba(255,255,255,.7); padding: 4px 8px; border-radius: 6px; max-width: 92%; text-align: center; }
+.wa-in.asesor { border-left: 3px solid var(--green); } .quien { display: block; font-size: .7rem; font-weight: 700; color: var(--green); margin-bottom: 2px; }
+.dos { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.dos .phone { width: 270px; }
+
+.mt { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mt-h { font: 800 1.1rem "Manrope", system-ui, sans-serif; }
+.mt-saldo { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.mt-saldo small { color: var(--dim); font-size: .7rem; } .mt-saldo > b { font: 800 2rem "Manrope", system-ui, sans-serif; color: var(--green); }
+.mt-barra { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin: 4px 0; } .mt-barra i { display: block; height: 100%; background: var(--green); }
+.mt-sec { font-weight: 700; font-size: .8rem; margin-top: 4px; }
+.mt-lista { list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.mt-lista li { padding: 8px 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; } .mt-lista li:first-child { border-top: 0; }
+.mt-lista span { font-size: .7rem; color: var(--dim); }
+.mt-btn { background: #25D366; color: #fff; text-align: center; font-weight: 700; padding: 11px; border-radius: 10px; font-size: .82rem; }
+.mt-pie { text-align: center; font-size: .66rem; color: var(--dim); }
+
+.compu { border: 10px solid #111827; border-bottom-width: 22px; border-radius: 14px; overflow-x: auto; max-width: 640px; background: #fff; box-shadow: 0 20px 25px rgba(15,23,42,.15); }
+.pn { display: grid; grid-template-columns: 120px 150px 1fr 130px; min-width: 560px; min-height: 300px; font-size: .72rem; }
+.pn > div { padding: 10px; border-right: 1px solid var(--line); } .pn > div:last-child { border-right: 0; }
+.pn-side { background: #F8FAF0; } .pn-tit { font-weight: 800; font-family: "Manrope", system-ui, sans-serif; margin-bottom: 8px; font-size: .8rem; }
+.pn-filtro { padding: 5px 6px; border-radius: 6px; display: flex; justify-content: space-between; color: var(--muted); }
+.pn-filtro.on { background: var(--green-bg); color: var(--green); font-weight: 700; } .pn-filtro i { font-style: normal; }
+.pn-list { padding: 0 !important; } .pn-it { padding: 8px 10px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 1px; }
+.pn-it span { color: var(--dim); } .pn-it em { font-style: normal; font-size: .64rem; color: var(--dim); } .pn-it.act { background: var(--green-bg); }
+.pn-it em.pn-der { color: #B45309; font-weight: 700; }
+.pn-chat { display: flex; flex-direction: column; gap: 6px; background: #FAFBFC; }
+.pn-aviso { background: #FFF7ED; color: #9A3412; border-radius: 6px; padding: 5px 7px; font-size: .66rem; }
+.pn-m { padding: 5px 8px; border-radius: 8px; max-width: 80%; } .pn-m.in { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
+.pn-m.bot { background: var(--green-bg); align-self: flex-end; }
+.pn-input { margin-top: auto; border: 1px solid var(--line2); border-radius: 8px; padding: 6px 8px; color: var(--dim); background: #fff; }
+.pn-ficha small { display: block; color: var(--dim); margin-top: 6px; font-size: .62rem; text-transform: uppercase; letter-spacing: .05em; }
+.pn-sel { border: 1px solid var(--line2); border-radius: 6px; padding: 4px 6px; margin-top: 2px; }
+.pn-sel.nuevo { border-color: var(--green); box-shadow: 0 0 0 2px var(--green-bg); }
+.pn-saldo { margin-top: 10px; background: var(--card2); border-radius: 6px; padding: 6px; } .pn-saldo b { font-size: .9rem; }
+.indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .indice a { font-size: .82rem; padding: 5px 12px; border: 1px solid var(--line2); border-radius: 20px; color: var(--text); text-decoration: none; }
+.indice a:hover { border-color: var(--green); color: var(--green); }
+.chip { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; white-space: nowrap; border: 1px solid; }
+.chip.ok { color: var(--green); background: var(--green-bg); border-color: var(--green-line); }
+.chip.new { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-line); }
+@media print { .escena { break-inside: avoid; box-shadow: none; } nav, .actions, .hl-pw-wrap, .help, .indice { display: none; } .phone, .compu { box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:1080px">
+  <nav>
+    <span class="r-logo"><svg class="r-ico" viewBox="0 0 24 24" role="img" aria-label="respondelo" overflow="visible"><path d="M6.5 4H17.5A4 4 0 0 1 21.5 8V13A4 4 0 0 1 17.5 17H11L6.5 20.6V17A4 4 0 0 1 2.5 13V8A4 4 0 0 1 6.5 4Z" fill="#FFFFFF" stroke="#2563EB" stroke-width="2.2" stroke-linejoin="round"/><circle class="escribe-punto" cx="8" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d2" cx="12" cy="10.5" r="1.55" fill="#2563EB"/><circle class="escribe-punto d3" cx="16" cy="10.5" r="1.55" fill="#FF5C28"/></svg><span class="marca">respondel<span class="o">o</span></span></span>
+    <span class="hint">Proyecto tarjeta · <a href="reunion.html">Cómo funcionaría</a> · <a href="./">Calculadora de costos</a></span>
+  </nav>
+  <h1>Así se vería en el celular</h1>
+  <p class="lead">Maquetas de lo que proponemos, armadas con las reglas reales de Meta para plantillas y botones: lo que se ve acá es lo que se puede mandar. Los nombres, montos y comercios son de ejemplo.</p>
+  <div class="indice"><a href='#aviso'>1. El aviso de saldo</a><a href='#respuesta'>2. La persona contesta con un audio</a><a href='#mitarjeta'>3. La página «Mi tarjeta»</a><a href='#asesor'>4. La charla pasa a su asesora</a><a href='#panel'>5. El panel de la asesora</a></div>
+  <section class="escena" id="aviso" aria-labelledby="h-aviso">
+    <h2 id="h-aviso">1. El aviso de saldo</h2>
+    <div class="esc-grid"><div class="esc-vis"><div class='phone wa'><div class='ph-notch'></div><div class='ph-bar'><span class='ph-av'>T</span><div><b>Tarjeta Social</b><small>cuenta de empresa</small></div></div><div class='ph-body'><div class='wa-dia'>HOY</div><div class='wa-in plantilla'><div class='wa-h'>Saldo de tu tarjeta</div><div>Hola <b>Ana</b>, en tu tarjeta quedan <b>$18.500</b> que vencen el <b>31/12</b>. Si tenés dudas, respondé este mensaje o mandanos un audio.</div><div class='wa-foot'>Si no querés recibir estos avisos, respondé BAJA</div><span class='wa-t'>10:02</span></div><div class='wa-btns'><div class='wa-btn'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5'/></svg>Ver mi saldo</div><div class='wa-btn'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v5'/></svg>Hablar con mi asesor</div></div></div></div></div><div class="esc-txt"><p>Lo que recibe cada persona el día del envío, con <b>su</b> nombre, <b>su</b> saldo y <b>su</b> fecha. Es una plantilla de utilidad: Meta la aprueba una vez y después se manda a todos.</p>
+    <div class='chips'><span class='chip ok'>Ya existe: el envío masivo</span><span class='chip new'>A construir: el link personal</span></div>
+    <p class='meta-nota'><b>Meta lo pone como ejemplo de utilidad.</b> En su guía de categorías figura casi este mismo caso: <i>«Your {{welfare}} disbursement balance is {{amount}}. Kindly note it will expire on {{date}}»</i>. Si el texto suma algo promocional («¡aprovechalo!»), Meta la pasa a marketing.</p>
+    <h4>Cómo se arma en Meta</h4><div class='tbl'><table class='spec'><thead><tr><th>Campo en Meta</th><th>Contenido</th><th>Usado / máximo</th></tr></thead><tbody><tr><td>Nombre</td><td><code>aviso_saldo_vence</code></td><td class='num'>minúsculas y _</td></tr><tr><td>Categoría</td><td>Utilidad (UTILITY)</td><td class='num'>US$ 0,026</td></tr><tr><td>Idioma</td><td>Español (Argentina)</td><td></td></tr><tr><td>Encabezado (texto)</td><td><code>Saldo de tu tarjeta</code></td><td class='num'>19 / 60</td></tr><tr><td>Cuerpo</td><td><code>Hola {{1}}, en tu tarjeta quedan {{2}} que vencen el {{3}}. Si tenés dudas, respondé este mensaje o mandanos un audio.</code></td><td class='num'>118 / 1024</td></tr><tr><td>Pie</td><td><code>Si no querés recibir estos avisos, respondé BAJA</code></td><td class='num'>48 / 60</td></tr><tr><td>Botón link</td><td><code>Ver mi saldo</code></td><td class='num'>12 / 25</td></tr><tr><td>Link del botón</td><td><code>https://tarjeta.ejemplo.com/s/{{1}}</code></td><td class='num'>la variable va al final</td></tr><tr><td>Botón respuesta</td><td><code>Hablar con mi asesor</code></td><td class='num'>20 / 25</td></tr></tbody></table></div>
+    <ul class='reglas'>
+      <li>El cuerpo no puede empezar ni terminar con una variable: por eso cierra con «Si tenés dudas…».</li>
+      <li>El link puede tener una parte variable, solo al final: así cada persona abre <b>su</b> página.</li>
+      <li>Al mezclar un botón link con uno de respuesta, el mensaje se ve en el celular pero no en WhatsApp de la compu. Para esta gente no cambia nada.</li>
+    </ul></div></div>
+  </section>
+  <section class="escena" id="respuesta" aria-labelledby="h-respuesta">
+    <h2 id="h-respuesta">2. La persona contesta con un audio</h2>
+    <div class="esc-grid"><div class="esc-vis"><div class='phone wa'><div class='ph-notch'></div><div class='ph-bar'><span class='ph-av'>T</span><div><b>Tarjeta Social</b><small>en línea</small></div></div><div class='ph-body'><div class='wa-dia'>HOY</div><div class='wa-in plantilla'><div class='wa-h'>Saldo de tu tarjeta</div><div>Hola <b>Ana</b>, en tu tarjeta quedan <b>$18.500</b> que vencen el <b>31/12</b>. Si tenés dudas, respondé este mensaje o mandanos un audio.</div><div class='wa-foot'>Si no querés recibir estos avisos, respondé BAJA</div><span class='wa-t'>10:02</span></div><div class='wa-btns'><div class='wa-btn'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5'/></svg>Ver mi saldo</div><div class='wa-btn'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v5'/></svg>Hablar con mi asesor</div></div><div class='wa-out audio'><span class='play'>▶</span><span class='onda'></span><span class='dur'>0:07</span><span class='wa-t'>10:15 ✓✓</span></div><div class='wa-trans'>Transcripción: «Hola, ¿cuánto me queda en la tarjeta y dónde la puedo usar?»</div><div class='wa-in'>Te quedan $18.500 hasta el 31/12. ¿Necesitás algo más?<span class='wa-t'>10:15</span></div><div class='wa-btns'><div class='wa-btn'>Dónde usarla</div><div class='wa-btn'>Hablar con mi asesor</div><div class='wa-btn'>Nada más, gracias</div></div><div class='wa-out'>Dónde usarla<span class='wa-t'>10:16 ✓✓</span></div><div class='wa-in'>La podés usar en almacenes, verdulerías y farmacias adheridas de tu barrio. Mirá la lista en «Ver mi saldo» del mensaje de arriba 👆<span class='wa-t'>10:16</span></div></div></div></div><div class="esc-txt"><p>Puede escribir o mandar un audio: Respondelo lo transcribe y el asistente contesta. Para seguir, ofrece <b>botones</b>, así no hace falta escribir.</p>
+    <div class='chips'><span class='chip ok'>Ya existe: entender audios</span><span class='chip new'>A construir: mandar botones</span></div>
+    <h4>El mensaje con botones</h4>
+    <div class='tbl'><table class='spec'><thead><tr><th>Regla de Meta</th><th>En la maqueta</th></tr></thead><tbody>
+      <tr><td>Hasta 3 botones</td><td>3: Dónde usarla, Hablar con mi asesor, Nada más, gracias</td></tr>
+      <tr><td>Cada botón, hasta 20 letras</td><td>el más largo tiene 20</td></tr>
+      <tr><td>No necesita plantilla</td><td>va dentro de las 24 h desde que la persona escribió</td></tr>
+      <tr><td>Costo</td><td>respuesta normal: gratis hasta 1.000 por mes, después US$ 0,026</td></tr>
+    </tbody></table></div></div></div>
+  </section>
+  <section class="escena" id="mitarjeta" aria-labelledby="h-mitarjeta">
+    <h2 id="h-mitarjeta">3. La página «Mi tarjeta»</h2>
+    <div class="esc-grid"><div class="esc-vis"><div class='phone web'><div class='ph-notch'></div><div class='ph-url'>🔒 tarjeta.ejemplo.com/s/a8f3…</div><div class='ph-body'><div class='mt'><div class='mt-h'>Tu tarjeta</div><div class='mt-saldo'><small>Saldo disponible</small><b>$18.500</b><span>Vence el <b>31/12</b> · faltan 12 días</span><div class='mt-barra'><i style='width:62%'></i></div><small>Usaste $11.500 de $30.000 este mes</small></div><div class='mt-sec'>Dónde usarla</div><ul class='mt-lista'><li><b>Almacén Don Pepe</b><span>Av. San Martín 1234 · a 4 cuadras</span></li><li><b>Farmacia del Centro</b><span>Belgrano 560</span></li><li><b>Verdulería La Esquina</b><span>Mitre 88</span></li></ul><div class='mt-btn'>Hablar con mi asesor por WhatsApp</div><div class='mt-pie'>Página personal de Ana. No la compartas.</div></div></div></div></div><div class="esc-txt"><p>Lo que se abre al tocar <b>Ver mi saldo</b>. Responde lo más común sin escribir nada: cuánto queda, cuándo vence y dónde usarla.</p>
+    <div class='chips'><span class='chip new'>A construir</span><span class='chip ok'>Misma idea que el link de Recompensalo</span></div>
+    <ul class='reglas'>
+      <li><b>Sin usuario ni contraseña.</b> El link es personal y solo se manda al WhatsApp registrado de esa persona.</li>
+      <li><b>Muy liviana,</b> para que abra con poca señal y gaste lo mínimo de datos.</li>
+      <li>El botón de abajo vuelve a WhatsApp, al mismo número, con el mensaje ya escrito.</li>
+      <li>Cada consulta que se resuelve acá es una charla menos: no gasta OpenAI ni respuestas de Meta.</li>
+    </ul></div></div>
+  </section>
+  <section class="escena" id="asesor" aria-labelledby="h-asesor">
+    <h2 id="h-asesor">4. La charla pasa a su asesora</h2>
+    <div class="esc-grid"><div class="esc-vis"><div class='dos'><div class='phone wa'><div class='ph-notch'></div><div class='ph-bar'><span class='ph-av'>T</span><div><b>Tarjeta Social</b><small>en línea</small></div></div><div class='ph-body'><div class='wa-out'>Hablar con mi asesor<span class='wa-t'>11:40 ✓✓</span></div><div class='wa-out'>perdí la tarjeta, qué hago?<span class='wa-t'>11:40 ✓✓</span></div><div class='wa-in'>Le aviso a <b>Laura</b>, tu asesora. Te va a escribir por acá en el horario de atención: lunes a viernes de 9 a 17.<span class='wa-t'>11:40</span></div><div class='wa-in asesor'><span class='quien'>Laura · asesora</span>Hola Ana, soy Laura. No te preocupes, ya la doy de baja para que nadie la use. ¿Me confirmás tu DNI?<span class='wa-t'>11:52</span></div></div></div><div class='phone wa'><div class='ph-notch'></div><div class='ph-bar'><span class='ph-av'>R</span><div><b>Respondelo</b><small>avisos</small></div></div><div class='ph-body'><div class='wa-dia'>HOY</div><div class='wa-in plantilla'><div class='wa-h'>Consulta nueva</div><div>Hola <b>Laura</b>, <b>Ana P.</b> te escribió y necesita tu ayuda. Entrá a Respondelo para contestarle desde el número de la tarjeta.</div><div class='wa-foot'>Aviso automático de Respondelo</div><span class='wa-t'>11:40</span></div><div class='wa-btns'><div class='wa-btn'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5'/></svg>Abrir conversación</div></div></div></div></div></div><div class="esc-txt"><p><b>Izquierda:</b> lo que ve la persona. Siempre habla con el mismo número; la asesora le contesta desde el panel y el asistente se calla.<br>
+    <b>Derecha:</b> el aviso que le llega a la asesora a su WhatsApp. Lleva solo el nombre y el link, <b>nunca el saldo</b>.</p>
+    <div class='chips'><span class='chip ok'>Ya existe: tomar la charla desde el panel</span><span class='chip new'>A construir: avisar a SU asesora</span></div>
+    <h4>El aviso a la asesora, en Meta</h4><div class='tbl'><table class='spec'><thead><tr><th>Campo en Meta</th><th>Contenido</th><th>Usado / máximo</th></tr></thead><tbody><tr><td>Nombre</td><td><code>aviso_asesor_consulta</code></td><td class='num'>minúsculas y _</td></tr><tr><td>Categoría</td><td>Utilidad (UTILITY)</td><td class='num'>US$ 0,026</td></tr><tr><td>Idioma</td><td>Español (Argentina)</td><td></td></tr><tr><td>Encabezado (texto)</td><td><code>Consulta nueva</code></td><td class='num'>14 / 60</td></tr><tr><td>Cuerpo</td><td><code>Hola {{1}}, {{2}} te escribió y necesita tu ayuda. Entrá a Respondelo para contestarle desde el número de la tarjeta.</code></td><td class='num'>117 / 1024</td></tr><tr><td>Pie</td><td><code>Aviso automático de Respondelo</code></td><td class='num'>30 / 60</td></tr><tr><td>Botón link</td><td><code>Abrir conversación</code></td><td class='num'>18 / 25</td></tr><tr><td>Link del botón</td><td><code>https://panel.ejemplo.com/c/{{1}}</code></td><td class='num'>la variable va al final</td></tr></tbody></table></div>
+    <ul class='reglas'><li>Si la asesora le escribió al número en las últimas 24 h, el aviso puede ir como mensaje común, sin plantilla.</li>
+    <li>Alternativas gratis: la notificación del panel en el celular o Telegram.</li></ul></div></div>
+  </section>
+  <section class="escena" id="panel" aria-labelledby="h-panel">
+    <h2 id="h-panel">5. El panel de la asesora</h2>
+    <div class="esc-grid"><div class="esc-vis"><div class='compu'><div class='pn'>
+  <div class='pn-side'><div class='pn-tit'>Bandeja</div>
+    <div class='pn-filtro on'>Mis personas <i>34</i></div><div class='pn-filtro'>Esperando respuesta <i>2</i></div><div class='pn-filtro'>Todas <i>—</i></div></div>
+  <div class='pn-list'>
+    <div class='pn-it act'><b>Ana P.</b><span>perdí la tarjeta, qué hago?</span><em class='pn-der'>Derivada · 12 min</em></div>
+    <div class='pn-it'><b>Jorge M.</b><span>Audio · 0:12</span><em>Asistente</em></div>
+    <div class='pn-it'><b>Rosa L.</b><span>gracias!!</span><em>Asistente</em></div>
+  </div>
+  <div class='pn-chat'><div class='pn-aviso'>Estás atendiendo vos: el asistente no responde en esta charla.</div>
+    <div class='pn-m in'>Hablar con mi asesor</div><div class='pn-m in'>perdí la tarjeta, qué hago?</div>
+    <div class='pn-m bot'>Le aviso a Laura, tu asesora…</div>
+    <div class='pn-input'>Escribí tu respuesta…</div></div>
+  <div class='pn-ficha'><div class='pn-tit'>Ana P.</div><small>Estado</small><div class='pn-sel'>Cliente ▾</div>
+    <small>Asesor</small><div class='pn-sel nuevo'>Laura Gómez ▾</div>
+    <div class='pn-saldo'>Tarjeta<br><b>$18.500</b><br>vence 31/12</div></div>
+</div></div></div><div class="esc-txt"><p>Lo que ve Laura al abrir el link del aviso: <b>solo sus personas</b>, la charla derivada arriba, y en la ficha el saldo y su nombre como asesora.</p>
+    <div class='chips'><span class='chip ok'>Ya existe: bandeja, ficha y tomar control</span><span class='chip new'>A construir: «Mis personas» y el campo Asesor</span></div>
+    <ul class='reglas'><li>Funciona en la compu y en el celular (se puede instalar como app).</li>
+    <li>Quien no tiene asesor asignado le aparece a la persona de guardia.</li></ul></div></div>
+  </section>
+  <div class="actions" style="margin-top:24px"><button class="btn" type="button" onclick="window.print()">Exportar PDF</button><span class="hint">En la ventana de imprimir, elegí «Guardar como PDF».</span></div>
+  <div class="hl-pw-wrap">
+    <a href="https://mflowsuite.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">
+      <div id="hl-pw-scene">
+        <div id="hl-pw-row" style="opacity:0;">
+          <span class="hl-pw-by">Powered by&nbsp;</span>
+          <span id="hl-pw-slot"></span>
+          <span id="hl-pw-chars"></span>
+        </div>
+        <img id="hl-pw-logo" src="data:image/jpeg;base64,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" alt="MflowSuite">
+      </div>
+    </a>
+  </div>
+</div>
+<script>
+setTimeout(function() {
+  var BRAND='MflowSuite', LS=28, HD=290, FHD=680, SQD=480, LSQ=500, ID=650, THR=0.2;
+  var scene=document.getElementById('hl-pw-scene'), row=document.getElementById('hl-pw-row'),
+      charsEl=document.getElementById('hl-pw-chars'), slotEl=document.getElementById('hl-pw-slot'),
+      logo=document.getElementById('hl-pw-logo');
+  if(!scene||!row||!charsEl||!slotEl||!logo) return;
+  var spans=[];
+  for(var i=0;i<BRAND.length;i++){ var s=document.createElement('span'); s.className='pw-ch'; s.textContent=BRAND[i];
+    s.style.color='var(--badge)'; s.style.fontWeight='600'; charsEl.appendChild(s); spans.push(s); }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    row.style.opacity=1; requestAnimationFrame(function(){ var sr=scene.getBoundingClientRect(), er=slotEl.getBoundingClientRect();
+      logo.style.transform='translate('+(er.left-sr.left)+'px,'+(er.top-sr.top)+'px)'; logo.classList.add('pw-glow'); }); return;
+  }
+  var lerp=function(a,b,t){return a+(b-a)*t;}; var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+  var arc=function(t,h){return 4*h*t*(1-t);};
+  function spring(t){ if(t<.15){var r=t/.15; return[lerp(1,1.35,r),lerp(1,.55,r)];} if(t<.40){var r=(t-.15)/.25; return[lerp(1.35,.88,r),lerp(.55,1.22,r)];}
+    if(t<.70){var r=(t-.40)/.30; return[lerp(.88,1.04,r),lerp(1.22,.96,r)];} var r=(t-.70)/.30; return[lerp(1.04,1,r),lerp(.96,1,r)]; }
+  function air(t){ if(t<.45) return[lerp(1,.84,t/.45),lerp(1,1.2,t/.45)]; if(t<.82) return[.84,1.2]; var r=(t-.82)/.18; return[lerp(.84,1.28,r),lerp(1.2,.68,r)]; }
+  function ctr(el){ var er=el.getBoundingClientRect(),sr=scene.getBoundingClientRect(); return{x:er.left-sr.left+er.width/2,y:er.top-sr.top+er.height/2}; }
+  function mv(cx,cy,sx,sy,rot,a){ logo.style.transform='translate('+(cx-LS/2)+'px,'+(cy-LS/2)+'px) rotate('+rot+'rad) scale('+sx+','+sy+')'; logo.style.opacity=a; }
+  var phase='intro',t0=null,idx=0,hop=null,done=false; var lpos=[],spos=null;
+  var lsq=spans.map(function(){return{at:-1};}); var lsqAt=-1,lsX=1,lsY=1;
+  function uLS(now){ for(var i=0;i<spans.length;i++){ if(lsq[i].at<0) continue; var t=clamp((now-lsq[i].at)/SQD,0,1),res=spring(t);
+    spans[i].style.transform='scaleX('+res[0]+') scaleY('+res[1]+')'; spans[i].style.color=t<.28?'#6fa8ff':'var(--badge)';
+    if(t>=1){lsq[i].at=-1;spans[i].style.transform='';spans[i].style.color='';} } }
+  function uLogo(now){ if(lsqAt<0) return; var t=clamp((now-lsqAt)/LSQ,0,1),res=spring(t); lsX=res[0];lsY=res[1]; if(t>=1){lsqAt=-1;lsX=lsY=1;} }
+  function tLogo(now){lsqAt=now;lsX=1.3;lsY=0.62;}
+  function sh(from,to,h,dur,now){hop={from:{x:from.x,y:from.y},to:{x:to.x,y:to.y},h:h,dur:dur,t0:now};}
+  function frame(now){
+    if(!t0) t0=now; uLS(now);uLogo(now);
+    if(phase==='intro'){ var t=clamp((now-t0)/ID,0,1); row.style.opacity=t; mv(-200,0,1,1,0,0);
+      if(t>=1){ lpos=spans.map(ctr);spos=ctr(slotEl); var li=spans.length-1; phase='hop';idx=li;t0=now; sh({x:lpos[li].x+55,y:spos.y},{x:lpos[li].x,y:spos.y},40,HD,now); }
+    } else if(phase==='hop'){ if(hop){ var ht=clamp((now-hop.t0)/hop.dur,0,1); var lx=lerp(hop.from.x,hop.to.x,ht); var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);
+        var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.22; var sh2=lsqAt>=0?[lsX,lsY]:air(ht); mv(lx,ly,sh2[0],sh2[1],rot,1);
+        if(ht>=1){ lsq[idx].at=now;tLogo(now); var fx=hop.to.x,fy=hop.to.y;idx--;
+          if(idx>=0){sh({x:fx,y:fy},{x:lpos[idx].x,y:spos.y},40,HD,now);} else{phase='final';t0=now;sh({x:fx,y:fy},{x:spos.x,y:spos.y},70,FHD,now);} } }
+    } else if(phase==='final'){ if(hop){ var ht=clamp((now-hop.t0)/hop.dur,0,1); var lx=lerp(hop.from.x,hop.to.x,ht); var ly=lerp(hop.from.y,hop.to.y,ht)-arc(ht,hop.h);
+        var rot=(ht<0.5?1:-1)*Math.sin(Math.PI*ht)*0.18; var sh2=lsqAt>=0?[lsX,lsY]:air(ht); mv(lx,ly,sh2[0],sh2[1],rot,1);
+        if(ht>=1){phase='done';tLogo(now);mv(spos.x,spos.y,lsX,lsY,0,1);logo.classList.add('pw-glow');} }
+    } else if(phase==='done'){ mv(spos.x,spos.y,lsX,lsY,0,1); if(!done){done=true;return;} return; }
+    requestAnimationFrame(frame);
+  }
+  var started=false;
+  function start(){if(started)return;started=true;row.style.opacity='0';mv(-200,0,1,1,0,0);requestAnimationFrame(frame);}
+  function init(){ var obs=new IntersectionObserver(function(entries){ entries.forEach(function(e){if(e.isIntersecting){start();obs.disconnect();}}); },{threshold:THR}); obs.observe(scene); }
+  if(logo.complete){init();}else{logo.onload=init;logo.onerror=init;setTimeout(init,400);}
+},100);
+</script>
+</body>
+</html>
