@@ -79,6 +79,7 @@ input[type=range] { width: 100%; accent-color: var(--green); cursor: pointer; }
 .detail { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line2); color: var(--muted); font-size: .8rem;
   display: flex; flex-wrap: wrap; gap: 4px 18px; font-variant-numeric: tabular-nums; }
 .detail b { color: var(--text); font-weight: 500; font-family: var(--mono); }
+.detail .porque { flex-basis: 100%; color: var(--dim); font-size: .76rem; }
 .check { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: var(--muted); cursor: pointer; }
 .check input { accent-color: var(--green); cursor: pointer; }
 
@@ -119,7 +120,9 @@ td.pct { color: var(--dim); }
   font: 700 .88rem var(--sans); cursor: pointer; transition: opacity 150ms ease, transform 150ms ease; }
 .copy:hover { opacity: .88; transform: translateY(-1px); }
 .toast { min-height: 1.2em; margin-top: 6px; font-size: .75rem; color: var(--green); text-align: center; }
-.note { color: var(--dim); font-size: .75rem; margin-top: 24px; max-width: 80ch; }
+.fuentes { margin-top: 24px; } .fuentes h2 { font: 600 .95rem var(--mono); margin: 0 0 8px; }
+.fuentes ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .86rem; } .fuentes li { margin: 5px 0; max-width: 90ch; }
+.fuentes b { color: var(--text); }
 
 /* Powered by MflowSuite */
 #hl-pw-scene { position: relative; display: inline-block; margin-top: .75rem; }
@@ -210,9 +213,9 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
           <div class="line-total" id="t-host">–</div>
         </div>
         <div class="fields">
-          <div class="field"><span class="lbl">Plan</span><div class="seg" id="hPlan"></div><span class="hint" id="hSpec"></span></div>
-          <div class="field"><span class="lbl">Forma de pago</span><div class="seg" id="hPeriodo"></div></div>
-          <div class="field"><span class="lbl">Precio</span><div class="seg" id="hPrecio"></div><span class="hint">El promo vale solo el primer período.</span></div>
+          <div class="field"><div class="lblrow"><span class="lbl">Plan</span><span class="help l" tabindex="0" role="img" aria-label="Por qué KVM 2: es el que usa Guzel y le sobra para Respondelo. El KVM 1 queda chico porque Respondelo corre varios programas a la vez." data-tip="Por qué KVM 2: es el que usa Guzel y le sobra para Respondelo. El KVM 1 queda chico porque Respondelo corre varios programas a la vez.">?</span></div><div class="seg" id="hPlan"></div><span class="hint" id="hSpec"></span></div>
+          <div class="field"><div class="lblrow"><span class="lbl">Forma de pago</span><span class="help l" tabindex="0" role="img" aria-label="Por año sale más barato por mes, pero se paga todo junto al contratar." data-tip="Por año sale más barato por mes, pero se paga todo junto al contratar.">?</span></div><div class="seg" id="hPeriodo"></div></div>
+          <div class="field"><div class="lblrow"><span class="lbl">Precio</span><span class="help r" tabindex="0" role="img" aria-label="Por qué Renovación: el precio promo vale solo el primer período. Si cobrás con el promo, al año siguiente perdés plata." data-tip="Por qué Renovación: el precio promo vale solo el primer período. Si cobrás con el promo, al año siguiente perdés plata.">?</span></div><div class="seg" id="hPrecio"></div><span class="hint">El promo vale solo el primer período.</span></div>
         </div>
         <div class="detail" id="d-host"></div>
       </section>
@@ -223,7 +226,7 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
           <div class="line-total" id="t-yc">–</div>
         </div>
         <div class="fields">
-          <div class="field"><span class="lbl">Plan</span><div class="seg" id="yPlan"></div></div>
+          <div class="field"><div class="lblrow"><span class="lbl">Plan</span><span class="help l" tabindex="0" role="img" aria-label="Por qué Gratis: trae todo lo que usa Respondelo (conexión, coexistencia y plantillas). Los planes pagos son para atender desde la bandeja de YCloud, que no usamos." data-tip="Por qué Gratis: trae todo lo que usa Respondelo (conexión, coexistencia y plantillas). Los planes pagos son para atender desde la bandeja de YCloud, que no usamos.">?</span></div><div class="seg" id="yPlan"></div></div>
           <div class="field"><span class="lbl">Forma de pago</span><div class="seg" id="yPago"></div></div>
         </div>
         <div class="detail" id="d-yc"></div>
@@ -235,11 +238,11 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
           <div class="line-total" id="t-meta">–</div>
         </div>
         <div class="fields">
-          <div class="field"><label for="avisos">Avisos por envío</label>
+          <div class="field"><div class="lblrow"><label for="avisos">Avisos por envío</label><span class="help l" tabindex="0" role="img" aria-label="Cuántas personas reciben el aviso de saldo en cada tanda." data-tip="Cuántas personas reciben el aviso de saldo en cada tanda.">?</span></div>
             <input type="number" id="avisos" min="0" step="50">
             <input type="range" id="avisosR" min="0" max="10000" step="50" aria-label="Avisos por envío">
           </div>
-          <div class="field"><label for="envios">Envíos por mes</label><input type="number" id="envios" min="0" step="1"><span class="hint">Una tanda por mes = 1</span></div>
+          <div class="field"><div class="lblrow"><label for="envios">Envíos por mes</label><span class="help l" tabindex="0" role="img" aria-label="Cuántas tandas salen por mes. Si además mandan un recordatorio unos días antes del vencimiento, poné 2." data-tip="Cuántas tandas salen por mes. Si además mandan un recordatorio unos días antes del vencimiento, poné 2.">?</span></div><input type="number" id="envios" min="0" step="1"><span class="hint">Una tanda por mes = 1</span></div>
           <div class="field"><div class="lblrow"><span class="lbl">Tipo de plantilla</span><button type="button" class="help nohint" popovertarget="popPlantilla" aria-label="Qué es cada tipo de plantilla, con ejemplos">?</button></div><div class="seg" id="cat"></div><span class="hint" id="catHint"></span></div>
         </div>
         <div class="detail" id="d-meta"></div>
@@ -251,12 +254,12 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
           <div class="line-total" id="t-ai">–</div>
         </div>
         <div class="fields">
-          <div class="field"><label for="charlas">Charlas por mes</label>
+          <div class="field"><div class="lblrow"><label for="charlas">Charlas por mes</label><span class="help l" tabindex="0" role="img" aria-label="Cuántas personas escriben en el mes: las que contestan el aviso más las que escriben por su cuenta. Mandar el aviso no usa OpenAI." data-tip="Cuántas personas escriben en el mes: las que contestan el aviso más las que escriben por su cuenta. Mandar el aviso no usa OpenAI.">?</span></div>
             <input type="number" id="charlas" min="0" step="50">
             <input type="range" id="charlasR" min="0" max="5000" step="50" aria-label="Charlas por mes">
           </div>
-          <div class="field"><label for="msgs">Respuestas del bot por charla</label><input type="number" id="msgs" min="0" step="1"><span class="hint">Para calcular los mensajes de respuesta en Meta</span></div>
-          <div class="field"><label for="cpc">Costo por charla (US$)</label><input type="number" id="cpc" min="0" step="0.001"><span class="hint">Referencia real: Guzel, US$ 0,018</span></div>
+          <div class="field"><div class="lblrow"><label for="msgs">Respuestas del bot por charla</label><span class="help l" tabindex="0" role="img" aria-label="Cuántos mensajes manda el bot en una charla típica. No cambia OpenAI: se usa para lo que cobra Meta por mandar esas respuestas." data-tip="Cuántos mensajes manda el bot en una charla típica. No cambia OpenAI: se usa para lo que cobra Meta por mandar esas respuestas.">?</span></div><input type="number" id="msgs" min="0" step="1"><span class="hint">Se usa en Meta: cada respuesta es un mensaje de WhatsApp</span></div>
+          <div class="field"><div class="lblrow"><label for="cpc">Costo por charla (US$)</label><span class="help r" tabindex="0" role="img" aria-label="Por qué 0,018: es lo que gastó Guzel en 30 días (US$ 14,64) dividido sus 816 charlas. Incluye contestar, buscar en la información cargada y transcribir audios. Con un modelo más grande, sube." data-tip="Por qué 0,018: es lo que gastó Guzel en 30 días (US$ 14,64) dividido sus 816 charlas. Incluye contestar, buscar en la información cargada y transcribir audios. Con un modelo más grande, sube.">?</span></div><input type="number" id="cpc" min="0" step="0.001"><span class="hint">Modelo <b>gpt-5.4-mini</b> · promedio real de Guzel</span></div>
         </div>
         <div class="detail" id="d-ai"></div>
       </section>
@@ -320,7 +323,17 @@ input[type=text]:focus { border-color: var(--green); box-shadow: 0 0 0 2px var(-
     <div class="toast" id="escToast" role="status"></div>
   </section>
 
-  <p class="note">Precios relevados el 29-nov-2026: Hostinger (API de Hostinger, en dólares), YCloud (ycloud.com/pricing, sin recargo sobre Meta), Meta (calculadora oficial de WhatsApp Business para Argentina). Las respuestas del bot por WhatsApp son gratis hasta 1.000 por número y por mes. Cada línea se calcula como base + IVA + colchón y el total se redondea hacia arriba al dólar.</p>
+  <section class="card fuentes" aria-labelledby="h-fuentes">
+    <h2 id="h-fuentes">De dónde sale cada número</h2>
+    <ul>
+      <li><b>Servidor:</b> precios de Hostinger en dólares, leídos de su sistema el 29-nov-2026. Se calcula con el precio de renovación para no quedarse corto cuando termina la promo.</li>
+      <li><b>Conexión de WhatsApp:</b> YCloud, plan gratis. No le suma nada al precio de Meta: se carga saldo y se descuenta mensaje por mensaje.</li>
+      <li><b>Meta:</b> tarifa oficial de WhatsApp para Argentina, vigente desde el 1-oct-2026. Cobra cada aviso y, desde esa fecha, también las respuestas del bot que pasan de 1.000 por mes.</li>
+      <li><b>OpenAI:</b> gasto real de Guzel en 30 días con el modelo gpt-5.4-mini: US$ 14,64 en 816 charlas, unos US$ 0,018 por charla.</li>
+      <li><b>IVA 21%:</b> el que se paga en Argentina al abonar con tarjeta servicios digitales del exterior. La percepción del 30% aplica solo si se paga en pesos.</li>
+      <li><b>Colchón:</b> un extra arriba de todo por si suben los precios o el dólar. El total se redondea hacia arriba.</li>
+    </ul>
+  </section>
 
   <div class="hl-pw-wrap">
     <a href="https://mflowsuite.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">
@@ -466,8 +479,10 @@ function render() {
     ? `<span>Sin costo fijo. Los mensajes de Meta se cargan como saldo, <b>sin recargo</b>.</span>`
     : `<span>Plan ${YC[S.yPlan].n}: <b>${usd(c.L.yc.base)}</b> por mes sin IVA${S.yPago === 'anual' ? ` · se paga <b>${usd(c.L.yc.base * 12)}</b> por año` : ''}</span>`;
   $('d-meta').innerHTML = `<span>Avisos por mes: <b>${num(c.avisosMes)}</b> → <b>${usd(c.metaAvisos)}</b></span>` +
-    `<span>Respuestas del bot: <b>${num(c.respuestas)}</b> (${num(Math.min(c.respuestas, GRATIS_SERVICIO))} gratis) → <b>${usd(c.metaResp)}</b></span>`;
-  $('d-ai').innerHTML = `<span><b>${num(S.charlas)}</b> charlas × <b>${usd(S.cpc, 3)}</b> = <b>${usd(c.L.ai.base)}</b> sin IVA</span>`;
+    `<span>Respuestas del bot: <b>${num(S.charlas)}</b> charlas × <b>${num(S.msgs)}</b> = <b>${num(c.respuestas)}</b> (${num(Math.min(c.respuestas, GRATIS_SERVICIO))} gratis) → <b>${usd(c.metaResp)}</b></span>` +
+    `<span class="porque">Las charlas salen de la tarjeta de OpenAI: cada respuesta del bot cuesta en OpenAI por pensarla y en Meta por mandarla.</span>`;
+  $('d-ai').innerHTML = `<span><b>${num(S.charlas)}</b> charlas × <b>${usd(S.cpc, 3)}</b> = <b>${usd(c.L.ai.base)}</b> sin IVA</span>` +
+    `<span class="porque">Mandar los avisos no usa OpenAI: gasta solo cuando alguien escribe y el bot contesta.</span>`;
 
   $('big').innerHTML = usd(c.totalR, 0) + ' <small>/ mes</small>';
   $('year').textContent = usd(c.totalR * 12, 0);
@@ -479,7 +494,7 @@ function render() {
     `<tr class="gan"><td>Tu ganancia</td><td></td><td>${nn(c.ganancia, 0)}</td><td>${pct(c.ganancia)}</td></tr>`;
 
   const metaFinal = c.L.meta.fin;
-  $('pre').innerHTML = `<h3>Pagos por adelantado</h3>` +
+  $('pre').innerHTML = `<h3 class="lblrow">Pagos por adelantado<span class="help l" tabindex="0" role="img" aria-label="Lo que hay que tener disponible antes: el servidor se paga al contratar y Meta se paga por adelantado como saldo en YCloud." data-tip="Lo que hay que tener disponible antes: el servidor se paga al contratar y Meta se paga por adelantado como saldo en YCloud.">?</span></h3>` +
     `<div><span>Hostinger, ${PERIODO_TXT[S.hPeriodo].toLowerCase()}</span><b>${usd(c.imp('host') * (1 + S.colchon / 100) * c.pago)}</b></div>` +
     `<div><span>Saldo para Meta, cada mes</span><b>${usd(metaFinal)}</b></div>` +
     (S.yPlan !== 'free' && S.yPago === 'anual' ? `<div><span>Plan de conexión, anual</span><b>${usd(c.L.yc.fin * 12)}</b></div>` : '');
