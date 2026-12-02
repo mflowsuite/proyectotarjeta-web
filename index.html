@@ -261,7 +261,7 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
             <input type="number" id="avisos" min="0" step="50">
             <input type="range" id="avisosR" min="0" max="10000" step="50" aria-label="Avisos por envío">
           </div>
-          <div class="field"><div class="lblrow"><label for="envios">Envíos por mes</label><span class="help l" tabindex="0" role="img" aria-label="Cuántas tandas salen por mes. Si además mandan un recordatorio unos días antes del vencimiento, poné 2." data-tip="Cuántas tandas salen por mes. Si además mandan un recordatorio unos días antes del vencimiento, poné 2.">?</span></div><input type="number" id="envios" min="0" step="1"><span class="hint">Una tanda por mes = 1</span></div>
+          <div class="field"><div class="lblrow"><label for="envios">Envíos por mes</label><span class="help l" tabindex="0" role="img" aria-label="Cuántas tandas salen por mes. Una por semana da 4,33 de promedio: los meses de 5 semanas los cubre el colchón." data-tip="Cuántas tandas salen por mes. Una por semana da 4,33 de promedio: los meses de 5 semanas los cubre el colchón.">?</span></div><input type="number" id="envios" min="0" step="any"><span class="hint">Una por semana = 4,33 (el promedio de semanas en un mes)</span></div>
           <div class="field"><div class="lblrow"><span class="lbl">Tipo de plantilla</span><button type="button" class="help nohint" popovertarget="popPlantilla" aria-label="Qué es cada tipo de plantilla, con ejemplos">?</button></div><div class="seg" id="cat"></div><span class="hint" id="catHint"></span></div>
         </div>
         <div class="detail" id="d-meta"></div>
@@ -406,13 +406,13 @@ const YC = { free: { n: 'Gratis', mensual: 0, anual: 0 }, growth: { n: 'Growth',
 const META = { utilidad: 0.026, marketing: 0.0618 };
 const SERVICIO = 0.026, GRATIS_SERVICIO = 1000;
 
-const DEF = { hPlan: 'KVM 2', hPeriodo: 'anual', hPrecio: 1, yPlan: 'free', yPago: 'mensual', avisos: 2250, envios: 1,
+const DEF = { hPlan: 'KVM 2', hPeriodo: 'anual', hPrecio: 1, yPlan: 'free', yPago: 'mensual', avisos: 500, envios: 4.33,
   cat: 'utilidad', charlas: 500, msgs: 3, cpc: 0.018, iva: 21, colchon: 15, perc: 0, iv: { host: true, yc: true, meta: true, ai: true },
   // Precio al cliente: se fija el margen (y el precio sigue al costo) o se fija el precio (y el margen se recalcula).
   margen: 50, precio: 0, fijo: 'margen' };
 let S = structuredClone(DEF);
-try { const g = JSON.parse(localStorage.getItem('costos-respondelo') || 'null'); if (g) S = { ...S, ...g, iv: { ...S.iv, ...(g.iv || {}) } }; } catch (e) {}
-const save = () => { try { localStorage.setItem('costos-respondelo', JSON.stringify(S)); } catch (e) {} };
+try { const g = JSON.parse(localStorage.getItem('costos-respondelo-v2') || 'null'); if (g) S = { ...S, ...g, iv: { ...S.iv, ...(g.iv || {}) } }; } catch (e) {}
+const save = () => { try { localStorage.setItem('costos-respondelo-v2', JSON.stringify(S)); } catch (e) {} };
 
 const $ = id => document.getElementById(id);
 const usd = (v, d = 2) => 'US$ ' + v.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });

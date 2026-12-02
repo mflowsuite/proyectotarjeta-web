@@ -52,6 +52,7 @@ b { font-weight: 600; }
 /* Ya existe / a construir */
 .tbl { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; min-width: 520px; }
+table.dos { min-width: 0; }  /* dos columnas entran en un celular sin correrse */
 th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .88rem; }
 th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); }
 .chip { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; white-space: nowrap; border: 1px solid; }
@@ -178,6 +179,33 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
   <h1>Cómo funcionaría <span class="marca">respondel<span class="o">o</span></span></h1>
   <p class="lead">Atención por WhatsApp para las personas que tienen la tarjeta: un asistente con IA contesta lo de siempre, avisa el saldo que vence y pasa la charla a su asesor cuando hace falta. Es la misma Respondelo que ya funciona en otros negocios, con dos piezas nuevas para este caso.</p>
 
+  <section class="card" aria-labelledby="h-reu">
+    <h2 id="h-reu">Lo que se definió en la reunión del 30 de noviembre</h2>
+    <div class="tbl"><table class="dos">
+      <thead><tr><th>Tema</th><th>Lo que se habló</th></tr></thead>
+      <tbody>
+        <tr><td>Saldos</td><td>Están en un Sheet de Google Drive que se actualiza <b>una vez por semana</b>. Respondelo los lee de ahí: no hay que cargar nada a mano.</td></tr>
+        <tr><td>Cómo se reconoce a cada persona</td><td>Por su <b>celular registrado</b>, el que figura en el Sheet.</td></tr>
+        <tr><td>Vencimiento</td><td>Todo junto a fin de mes. <i>A confirmar.</i></td></tr>
+        <tr><td>Avisos</td><td><b>Unas 500 personas, un aviso por semana.</b> Los aprueba una persona del área administrativa.</td></tr>
+        <tr><td>Asesores</td><td>5 o 6, desde el celular y la compu. El panel funciona en los dos.</td></tr>
+        <tr><td>WhatsApp</td><td>Un <b>número nuevo</b>. No saben si tienen cuenta de empresa en Meta.</td></tr>
+        <tr><td>Uso de las personas</td><td>La mayoría usa solo WhatsApp: el saldo tiene que ir <b>escrito en el aviso</b>.</td></tr>
+        <tr><td>Solo números asignados</td><td>El asistente contesta únicamente a los celulares de la lista. Ver «Solo los números de la lista».</td></tr>
+        <tr><td>Pago y plazo</td><td>Pagan en pesos. Lo necesitan un mes después de confirmar, y se puede arrancar con una prueba chica.</td></tr>
+      </tbody>
+    </table></div>
+    <p style="margin-top:12px"><b>Lo que falta que nos pasen:</b></p>
+    <ul>
+      <li>Las preguntas típicas, y qué contesta el asistente y qué pasa siempre por el asesor.</li>
+      <li>Los temas que el asistente nunca debe tocar.</li>
+      <li>El horario de los asesores y cuántas personas tiene cada uno.</li>
+      <li>Quién es el responsable de los datos y si hay algún requisito de privacidad.</li>
+      <li>Un ejemplo del Sheet con datos inventados, para ver cómo está armado.</li>
+      <li>Si tienen cuenta de empresa en Meta y quién la administra.</li>
+    </ul>
+  </section>
+
   <section class="card" aria-labelledby="h-flow">
     <h2 id="h-flow">El recorrido de un mensaje</h2>
     <div class="flow">
@@ -198,8 +226,9 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
         <tr><td>Envíos masivos con plantilla<button type="button" class="help nohint" popovertarget="popPlantilla" aria-label="Qué es cada tipo de plantilla, con ejemplos">?</button></td><td><span class="chip ok">Ya existe</span></td><td>Cada persona recibe su nombre y su monto. Quien no quiere más avisos queda dado de baja.</td></tr>
         <tr><td>Seguir usando la app de WhatsApp en el celular<span class="help l" tabindex="0" role="img" aria-label="Se llama coexistencia: el mismo número funciona a la vez en Respondelo y en la app WhatsApp Business del celular." data-tip="Se llama coexistencia: el mismo número funciona a la vez en Respondelo y en la app WhatsApp Business del celular.">?</span></td><td><span class="chip ok">Ya existe</span></td><td>Coexistencia: si alguien contesta desde la app, el asistente se calla.</td></tr>
         <tr><td>Reacción al «gracias»<span class="help l" tabindex="0" role="img" aria-label="Se prende por cliente. Una sola vez por charla y nunca sobre una pregunta." data-tip="Se prende por cliente. Una sola vez por charla y nunca sobre una pregunta.">?</span></td><td><span class="chip ok">Ya existe</span></td><td>El asistente le pone un ❤️ al mensaje en vez de escribir otra frase. No gasta OpenAI.</td></tr>
-        <tr><td>Saldos de cada tarjeta</td><td><span class="chip new">A construir</span></td><td>Una base aparte que se actualiza cada mes y se ve en la ficha de cada persona.</td></tr>
-        <tr><td>Aviso automático de saldo por vencer</td><td><span class="chip new">A construir</span></td><td>Se arma solo un día fijo del mes y queda listo para que alguien lo apruebe.</td></tr>
+        <tr><td>Saldos de cada tarjeta</td><td><span class="chip new">A construir</span></td><td>Se leen del Sheet de Drive una vez por semana y se ven en la ficha de cada persona.</td></tr>
+        <tr><td>Aviso automático de saldo por vencer</td><td><span class="chip new">A construir</span></td><td>Se arma solo un día fijo de la semana y queda listo para que la persona administrativa lo apruebe.</td></tr>
+        <tr><td>Solo números de la lista</td><td><span class="chip new">A construir</span></td><td>El asistente contesta únicamente a los celulares que están en el Sheet.</td></tr>
         <tr><td>Asesor asignado a cada persona</td><td><span class="chip new">A construir</span></td><td>Derivación a ese asesor, aviso solo para él y bandeja con solo sus personas.</td></tr>
       </tbody>
     </table></div>
@@ -207,20 +236,16 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
 
   <section class="card" aria-labelledby="h-saldo">
     <h2 id="h-saldo">Los saldos</h2>
-    <p>Van en una <b>base aparte</b><span class="help l" tabindex="0" role="img" aria-label="Una tabla propia con el saldo de cada tarjeta, mes por mes. Se actualiza sin tocar la ficha de la persona." data-tip="Una tabla propia con el saldo de cada tarjeta, mes por mes. Se actualiza sin tocar la ficha de la persona.">?</span>, no escritos a mano en la ficha. Cambian todos los meses, vienen del sistema de ellos y son datos financieros: separados se actualizan sin pisar nada y queda el historial de cada mes.</p>
+    <p>Salen del <b>Sheet de Google Drive</b> que ya usan, y Respondelo los guarda en una <b>base aparte</b><span class="help l" tabindex="0" role="img" aria-label="Una tabla propia con el saldo de cada tarjeta, mes por mes. Se actualiza sin tocar la ficha de la persona." data-tip="Una tabla propia con el saldo de cada tarjeta, mes por mes. Se actualiza sin tocar la ficha de la persona.">?</span>, no escritos a mano en la ficha. Cambian todas las semanas y son datos financieros: separados se actualizan sin pisar nada y queda el historial.</p>
     <p>El asistente da el saldo <b>solo si le escriben desde el WhatsApp registrado de esa tarjeta</b>. Por la web o por Instagram no lo da, porque no hay forma de saber quién escribe.</p>
-    <p><b>Cómo podrían llegar los datos:</b></p>
-    <ul>
-      <li><b>Un Excel que se sube en el panel cada mes.</b> Lo más rápido para arrancar.</li>
-      <li><b>Su sistema nos los manda solo, todas las noches.</b> Lo ideal, si su sistema tiene esa conexión.</li>
-      <li><b>Un archivo en una carpeta compartida o por mail.</b> Un punto intermedio.</li>
-    </ul>
+    <p><b>Cómo llegan los datos:</b> el Sheet se comparte con Respondelo solo para leer. Cuando lo actualizan, Respondelo trae los saldos nuevos. Nadie sube archivos ni copia nada.</p>
+    <p>El mismo Sheet sirve para tres cosas: el <b>saldo</b> de cada persona, la <b>lista de números</b> a los que contesta el asistente y una columna <b>«Aceptó WhatsApp»</b><span class="help l" tabindex="0" role="img" aria-label="Si alguien pide la baja, deja de recibir avisos aunque siga en el Sheet." data-tip="Si alguien pide la baja, deja de recibir avisos aunque siga en el Sheet.">?</span> con la fecha en que cada persona aceptó recibir mensajes. Ahí queda registrado el consentimiento.</p>
   </section>
 
   <section class="card" aria-labelledby="h-aviso">
-    <h2 id="h-aviso">El aviso de fin de mes</h2>
-    <p>Un día fijo, por ejemplo el 20, el sistema arma el envío con quienes tienen saldo que vence a fin de mes, cada uno con su monto y la fecha. Queda <b>listo para aprobar</b><span class="help l" tabindex="0" role="img" aria-label="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar." data-tip="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar.">?</span>: una persona lo revisa y lo envía. Si la persona contesta, responde el asistente. Si solo dice «gracias», no le escribe otra frase: le pone un ❤️ al mensaje, como haría una persona, y la charla no queda pendiente.</p>
-    <p>Un número de WhatsApp nuevo arranca pudiendo escribirles a unas <b>250 personas distintas por día</b><span class="help l" tabindex="0" role="img" aria-label="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes." data-tip="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes.">?</span>. Los primeros meses, 2.250 avisos llevan unos 9 días; por eso conviene empezar el 20 y no el 28. Con buen uso, Meta sube ese límite.</p>
+    <h2 id="h-aviso">El aviso semanal de saldo</h2>
+    <p>Un día fijo de la semana, por ejemplo el lunes después de actualizar el Sheet, el sistema arma el envío con quienes tienen saldo, cada uno con su monto y la fecha en que vence. Queda <b>listo para aprobar</b><span class="help l" tabindex="0" role="img" aria-label="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar." data-tip="El sistema arma el envío, pero no sale hasta que una persona lo revisa y toca Enviar.">?</span>: la persona administrativa lo revisa y lo envía. Si la persona contesta, responde el asistente. Si solo dice «gracias», no le escribe otra frase: le pone un ❤️ al mensaje, como haría una persona, y la charla no queda pendiente.</p>
+    <p>Un número de WhatsApp nuevo arranca pudiendo escribirles a unas <b>250 personas distintas por día</b><span class="help l" tabindex="0" role="img" aria-label="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes." data-tip="Es un límite de Meta para números nuevos. Sube solo con el uso, si casi nadie bloquea ni denuncia los mensajes.">?</span>. Los primeros meses, los 500 avisos de la semana salen en <b>dos días</b>: por eso conviene aprobarlos a principio de semana. Con buen uso, Meta sube ese límite y salen en un día.</p>
   </section>
 
   <section class="card" aria-labelledby="h-asesor">
@@ -234,7 +259,7 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
       <div class="saldo">Tarjeta: saldo <b>$18.500</b> · vence el <b>31/12</b></div>
     </div>
 
-    <p style="margin-top:16px"><b>Cómo le llega la charla al asesor:</b></p>
+    <p style="margin-top:16px"><b>Cómo le llega la charla al asesor</b> (son 5 o 6, desde el celular y la compu):</p>
     <div class="opts">
       <div class="opt">
         <h3>Mandar a la persona al WhatsApp del asesor</h3>
@@ -265,12 +290,43 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
     </table></div>
   </section>
 
+  <section class="card" aria-labelledby="h-lista">
+    <h2 id="h-lista">Solo los números de la lista</h2>
+    <p>El asistente contesta <b>únicamente a los celulares que están en el Sheet</b>. Así no se habla de saldos con nadie de afuera y no se gasta en charlas que no son del programa. La lista se mantiene sola: quien entra al Sheet queda habilitado y quien sale deja de estarlo.</p>
+    <p><b>Qué pasa si escribe un número que no está en la lista:</b></p>
+    <div class="opts">
+      <div class="opt">
+        <h3>No contestar nada</h3>
+        <ul>
+          <li>Lo más estricto.</li>
+          <li>Si es alguien del programa que cambió de celular, nadie se entera de que escribió.</li>
+        </ul>
+      </div>
+      <div class="opt rec">
+        <span class="tag">Recomendada</span>
+        <h3>Una respuesta fija y pasar a una persona</h3>
+        <ul>
+          <li>Recibe un solo mensaje, siempre el mismo y sin IA: «Este número es para las personas del programa. Ya le avisamos a alguien del equipo».</li>
+          <li>La charla va a la persona de guardia, que ve si es alguien que cambió de número.</li>
+          <li>No da saldos ni datos, y no gasta OpenAI.</li>
+        </ul>
+      </div>
+      <div class="opt">
+        <h3>Contestar lo general, sin saldos</h3>
+        <ul>
+          <li>El asistente responde dudas generales, como qué es la tarjeta o dónde se usa.</li>
+          <li>Gasta OpenAI con gente de afuera del programa.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section class="card" aria-labelledby="h-fuera">
     <h2 id="h-fuera">Sacar de WhatsApp lo repetitivo</h2>
     <p>La idea no es sacar a la gente de WhatsApp: es lo que saben usar y, en muchos planes prepagos, no les gasta datos<span class="help l" tabindex="0" role="img" aria-label="Varios planes prepagos traen WhatsApp sin consumir datos; abrir una página web sí consume. Depende del plan de cada persona." data-tip="Varios planes prepagos traen WhatsApp sin consumir datos; abrir una página web sí consume. Depende del plan de cada persona.">?</span>. Lo que conviene es que <b>lo que no necesita a una persona se resuelva sin charla</b>, y que la charla quede para lo que sí la necesita.</p>
+    <p class="hint">En la reunión: la mayoría usa solo WhatsApp. Por eso el saldo va <b>siempre escrito en el aviso</b>, y el link «Mi tarjeta» queda como un extra para quien pueda abrirlo, no como lo principal.</p>
     <div class="opts">
-      <div class="opt rec">
-        <span class="tag">Recomendada</span>
+      <div class="opt">
         <h3>Link personal «Mi tarjeta»</h3>
         <ul>
           <li>El aviso trae un botón <b>Ver mi saldo</b> que abre una página liviana con el saldo, el vencimiento y dónde usar la tarjeta.</li>
@@ -390,6 +446,33 @@ const KEY = 'reunion-proyectotarjeta';
 let D = {};
 try { D = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
 VIEJAS.forEach((id, i) => { if (D[i] && !D[id]) D[id] = D[i]; delete D[i]; });
+// Lo que se respondió el 30-nov: se ve en cualquier navegador. Lo que se anote encima, manda.
+const REUNION = {
+  sistema: 'Sheet de Google Drive compartido. Se actualiza una vez por semana.',
+  ident: 'Por el celular registrado.',
+  vence: 'Todo junto a fin de mes (a confirmar).',
+  consultas: 'Preguntas típicas y algunas raras: uso de la tarjeta y saldo. Varios preguntan por qué bajó el saldo: no se dan cuenta de que vence a fin de mes (a verificar).',
+  legal: 'Sí, lo vamos resolviendo.',
+  asesores: '5 o 6. Trabajan desde el celular y la compu.',
+  horario: 'A definir.',
+  delicado: 'Sí, nos pasan cuáles.',
+  aprueba: 'Una persona del área administrativa.',
+  cuando: 'Un aviso por semana.',
+  optin: 'Sí. Se registra en una columna del Sheet («Aceptó WhatsApp», con la fecha).',
+  numero: 'Un número nuevo.',
+  meta: 'No saben.',
+  volumen: 'El tope son las 500 personas que reciben el aviso. No se sabe cuántas contestarían.',
+  datos: 'La mayoría usa solo WhatsApp.',
+  audios: 'No saben.',
+  paga: 'El cliente, en pesos. La factura se ve después.',
+  plazo: 'Un mes después de confirmar.',
+  piloto: 'Sí.',
+};
+const CONTESTADAS = ['sistema', 'ident', 'vence', 'asesores', 'aprueba', 'cuando', 'optin', 'numero', 'meta', 'volumen', 'datos', 'paga', 'plazo', 'piloto'];
+Object.entries(REUNION).forEach(([id, nota]) => {
+  if (!D[id] || !D[id].nota) D[id] = { ...D[id], nota, ok: D[id] && 'ok' in D[id] ? D[id].ok : CONTESTADAS.includes(id) };
+});
+if (!D._general) D._general = 'Lista blanca: que el asistente conteste solo a los números asignados (los del Sheet).';
 const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
 const cont = document.getElementById('preguntas');
 GRUPOS.forEach(([titulo, preguntas]) => {
@@ -435,7 +518,7 @@ function comoMarkdown() {
   else {
     L.push('| Escenario | Servidor | Avisos/mes | Charlas/mes | Precio al cliente (US$/mes) |', '|---|---|---:|---:|---:|');
     esc.forEach(e => { const s = e.s || {};
-      L.push(`| ${e.nombre} | ${s.hPlan || ''} ${s.hPeriodo || ''} | ${(s.avisos || 0) * (s.envios || 0)} | ${s.charlas || 0} | ${s.precio || ''} |`); });
+      L.push(`| ${e.nombre} | ${s.hPlan || ''} ${s.hPeriodo || ''} | ${Math.round((s.avisos || 0) * (s.envios || 0))} | ${s.charlas || 0} | ${s.precio || ''} |`); });
   }
   L.push('');
   return L.join('\n');
