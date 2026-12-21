@@ -347,7 +347,7 @@ h1 .marca { font-size: 1em; letter-spacing: -0.035em; }
     <ul>
       <li><b>Servidor:</b> precios de Hostinger en dólares, leídos de su sistema el 29-nov-2026. Se calcula con el precio de renovación para no quedarse corto cuando termina la promo.</li>
       <li><b>Conexión de WhatsApp:</b> YCloud, plan gratis. No le suma nada al precio de Meta: se carga saldo y se descuenta mensaje por mensaje.</li>
-      <li><b>Meta:</b> tarifa oficial de WhatsApp para Argentina, vigente desde el 1-oct-2026. Cobra cada aviso y, desde esa fecha, también las respuestas del bot que pasan de 1.000 por mes.</li>
+      <li><b>Meta:</b> tarifa oficial de WhatsApp para Argentina, vigente desde el 1-oct-2026 y verificada de nuevo el 21-dic-2026. Cobra cada aviso y, desde esa fecha, también las respuestas del bot que pasan de 1.000 por mes. Si la cuenta factura en pesos: utilidad y respuestas ARS 37,68; marketing ARS 89,56 (la moneda se elige al crear la cuenta y no se cambia).</li>
       <li><b>OpenAI:</b> gasto real de Guzel en 30 días con el modelo gpt-5.4-mini: US$ 14,64 en 816 charlas, unos US$ 0,018 por charla.</li>
       <li><b>IVA 21%:</b> el que se paga en Argentina al abonar con tarjeta servicios digitales del exterior. La percepción del 30% aplica solo si se paga en pesos.</li>
       <li><b>Colchón:</b> un extra arriba de todo por si suben los precios o el dólar. El total se redondea hacia arriba.</li>
@@ -603,7 +603,7 @@ function pdfInterno() {
   return cabecera('Escenarios de costo y precio · interno') +
     `<p class="pr-intro">Uso interno, no mostrar al cliente. Costos en dólares por mes con IVA ${S.iva}%${S.perc ? ', percepción ' + S.perc + '%' : ''} y colchón ${S.colchon}%.</p>` +
     `<table class="pr-table"><thead><tr><th>Escenario</th><th>Servidor</th><th>Conexión</th><th>Meta</th><th>OpenAI</th><th>Costo</th><th>Precio</th><th>Ganancia</th><th>% del precio</th></tr></thead><tbody>${filas}</tbody></table>` +
-    `<p class="pr-foot">Tarifas relevadas el 29-nov-2026: Hostinger, YCloud (sin recargo sobre Meta) y Meta para Argentina.</p>`;
+    `<p class="pr-foot">Tarifas relevadas el 29-nov-2026: Hostinger y YCloud (sin recargo sobre Meta). Meta para Argentina, verificada el 21-dic-2026.</p>`;
 }
 function imprimir(html) { $('print').innerHTML = html; window.print(); }
 $('pdfCliente').addEventListener('click', () => imprimir(pdfCliente()));
